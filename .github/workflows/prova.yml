@@ -1,0 +1,27 @@
+# Push sul ramo prova: controlli leggeri, poi ripubblicazione (main + copia di prova su /starblade/prova/).
+name: Prova
+
+on:
+  push:
+    branches: [prova]
+    paths-ignore: ['**.md', 'docs/**']
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: prova
+  cancel-in-progress: true
+
+jobs:
+  controlli:
+    uses: ./.github/workflows/ci.yml
+
+  ripubblica:
+    needs: controlli
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run pubblica.yml --repo "${{ github.repository }}" --ref main -f ref=main
+        env:
+          GH_TOKEN: ${{ github.token }}

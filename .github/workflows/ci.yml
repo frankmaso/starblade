@@ -1,6 +1,6 @@
 # Controlli su GitHub, leggeri come in gp-westcoast: su GitHub gira solo il minimo (~1 min),
 # i test nel browser si fanno in locale prima del push (CLAUDE.md, "Come si lavora").
-#  - a ogni push su main (dal workflow Pubblica): lint e versione allineata;
+#  - a ogni push su main o prova: lint, versione allineata, web/vendor/ allineato;
 #  - test nel browser su GitHub solo a mano: Actions → Controlli → Run workflow
 #    (gh workflow run ci.yml -f blocco=<parte del nome>, vuoto = tutti).
 name: Controlli
@@ -29,7 +29,13 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run lint
-      - run: npm run verifica
+      - name: File scaricati da vendor.mjs (in cache)
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: vendor-${{ hashFiles('scripts/vendor.mjs') }}
+      - name: Versione e web/vendor allineati
+        run: npm run verifica
 
   browser:
     name: Test nel browser (a mano)
@@ -45,9 +51,6 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - uses: actions/cache@v4
-        with: { path: .cache, key: modello-mano-float16-1 }
-      - run: node scripts/scarica-modello.mjs
       - run: npx playwright test --trace off ${BLOCCO:+-g "$BLOCCO"}
       - if: failure()
         uses: actions/upload-artifact@v4

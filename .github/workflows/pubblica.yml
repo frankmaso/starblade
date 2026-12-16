@@ -1,3 +1,6 @@
+# Pubblica il sito: main → /starblade/, ramo prova → /starblade/prova/ (copia di prova).
+# Ogni pubblicazione contiene entrambi. Un push su prova passa da prova.yml, che fa i controlli e poi
+# lancia questo workflow su main (GitHub pubblica solo da main).
 name: Pubblica
 
 on:
@@ -9,13 +12,13 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Tag, ramo o commit da pubblicare
+        description: Tag, ramo o commit da pubblicare su /starblade/
         required: true
         default: main
 
 permissions:
   contents: read
-  actions: read # serve a deploy-pages per trovare il pacchetto del sito
+  actions: read
   pages: write
   id-token: write
 
@@ -30,17 +33,31 @@ jobs:
 
   pacchetto:
     needs: controlli
-    # Su push solo con controlli verdi; a mano (ritorno a una versione) senza ripetere i test
+    # Su push solo con controlli verdi; a mano (ritorno a una versione) senza ripetere i controlli
     if: always() && (needs.controlli.result == 'success' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - name: Versione pubblica (main o quella scelta)
+        uses: actions/checkout@v5
         with:
-          ref: ${{ inputs.ref || github.sha }}
+          ref: ${{ inputs.ref || 'main' }}
+          path: principale
+      - name: Copia di prova (ramo prova, se esiste)
+        id: prova
+        run: |
+          if git ls-remote --exit-code --heads "https://github.com/${{ github.repository }}" prova >/dev/null; then
+            git clone --depth 1 --branch prova "https://github.com/${{ github.repository }}" prova
+            echo "c=si" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Sito
+        run: |
+          mkdir sito && cp -r principale/web/. sito/
+          if [ "${{ steps.prova.outputs.c }}" = si ]; then mkdir sito/prova && cp -r prova/web/. sito/prova/ && rm -rf sito/prova/prova; fi
+          du -sh sito
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: web
+          path: sito
 
   # Job separato, come nel modello ufficiale: GitHub rende visibile il pacchetto con un po' di ritardo
   pubblica:
