@@ -3,7 +3,7 @@
 Accanto a ogni versione c'è il codice del commit pubblicato: serve per tornare a quella versione
 (Actions → Pubblica → Run workflow → codice del commit).
 
-## 1.2.0 (2026-12-16)
+## 1.2.0 (2026-12-16) · commit 076890e
 
 - Fase 2, primo passo: CSS in `style.css`; versione, salvataggi, utilità, audio e statistiche in
   moduli separati (`web/js/`). Nessun cambiamento nel gioco.
