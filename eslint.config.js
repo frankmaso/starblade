@@ -5,10 +5,24 @@ import html from 'eslint-plugin-html';
 import globals from 'globals';
 
 export default [
-  { ignores: ['node_modules/**', 'test-results/**', 'playwright-report/**', 'dist/**'] },
+  { ignores: ['web/vendor/**', 'node_modules/**', 'test-results/**', 'playwright-report/**', 'dist/**'] },
   {
     files: ['web/**/*.html'],
     plugins: { html },
+    languageOptions: { ecmaVersion: 2024, sourceType: 'module', globals: { ...globals.browser } },
+    rules: {
+      'no-undef': 'error',
+      'no-redeclare': 'error',
+      'no-dupe-keys': 'error',
+      'no-const-assign': 'error',
+      'no-unreachable': 'error',
+      'no-self-assign': 'error',
+      'no-dupe-else-if': 'error',
+      'no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none' }],
+    },
+  },
+  {
+    files: ['web/js/**/*.js'],
     languageOptions: { ecmaVersion: 2024, sourceType: 'module', globals: { ...globals.browser } },
     rules: {
       'no-undef': 'error',

@@ -21,10 +21,21 @@ Online su https://frankmaso.github.io/starblade/ (GitHub Pages da questo repo).
 
 ## Struttura (ancora un file unico, fino alla fase 2)
 
-Il gioco è `web/index.html` (HTML + CSS + un modulo JavaScript). Le sezioni del modulo sono
-segnate da commenti `/* ===== NOME ===== */`:
+Il gioco è in `web/`: `index.html` (HTML e il modulo principale), `style.css`, e i moduli in
+`web/js/` (moduli nativi del browser, niente bundler). Fase 2 in corso: i pezzi escono dal modulo
+principale uno alla volta.
 
-STATE (stato `G`, salvataggi `store`, checkpoint `CP`) · AUDIO · RENDERER · WORLD (arene
+| Modulo | Contenuto |
+|---|---|
+| `js/versione.js` | `VERSIONE` (allineata a `package.json`) |
+| `js/salvataggi.js` | `store` (localStorage con prefisso), checkpoint `CP`, `PROVA` |
+| `js/util.js` | `$`, matematica (`clamp`, `lerp`, ...), vettori temporanei `_a.._g`, segmenti, canvas e texture |
+| `js/audio.js` | `sfx`, suoni generati con Web Audio |
+| `js/statistiche.js` | `track`, `trackVer` (GoatCounter) |
+
+Nel modulo principale restano le sezioni segnate da commenti `/* ===== NOME ===== */`:
+
+STATE (stato `G`) · RENDERER · WORLD (arene
 `buildSpace/buildDesert/buildVolcano`, `ENVS`) · SABER · FX · BOLTS · HUD · FORCE · FORCE GRIP
 (`Grip`) · DUAL BLADE (`Dual`) · INPUT mouse/touch · INPUT HAND (MediaPipe, `H`, `Calib`, controllo
 webcam) · MATERIALS · MODE TRAINING/WAVES/DUEL (`Training`, `Waves`, `Duel`, nemici `make*`) ·
@@ -79,7 +90,7 @@ importante esponilo lì perché sia verificabile.
 
 1. Scegli il numero (1.2.3: terzo numero per correzioni, secondo per novità, primo per
    cambiamenti grossi).
-2. Aggiorna `version` in `package.json` e `const VERSIONE` in `web/index.html`.
+2. Aggiorna `version` in `package.json` e `VERSIONE` in `web/js/versione.js`.
 3. In `CHANGELOG.md` rinomina `## Prossima versione` in `## <numero> (data)`.
 4. `npm test` completo in locale, push su `main`: il sito si aggiorna.
 5. Subito dopo, in `CHANGELOG.md` aggiungi al titolo della versione il codice breve del commit

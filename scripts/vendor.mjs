@@ -4,7 +4,7 @@
 //   node scripts/vendor.mjs           → aggiorna web/vendor/
 //   node scripts/vendor.mjs --check   → errore se web/vendor/ non corrisponde (controllo su GitHub)
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 

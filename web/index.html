@@ -21,127 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://frankmaso.github.io/starblade/og.jpg">
 <link rel="preload" href="vendor/fonts/oxanium-latin.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face{font-family:'Oxanium';font-style:normal;font-weight:200 800;font-display:swap;src:url(vendor/fonts/oxanium-latin.woff2) format('woff2')}
-:root{--ink:#e9f1ff;--dim:#9db0d6;--acc:#45a8ff;--red:#ff4136;--bg:#05060d}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 'Oxanium',system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block}
-#vid{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
-.hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
-.hud.on{opacity:1}
-.bars{position:absolute;left:16px;top:14px;width:min(250px,38vw);display:grid;gap:7px}
-.bar span{font-size:13px;color:var(--dim);display:flex;justify-content:space-between}
-.bar i{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.13);overflow:hidden}
-.bar b{display:block;height:100%;width:100%;background:#5be39a;border-radius:4px;transition:width .15s}
-#fpb{background:var(--acc)}
-#score{position:absolute;right:16px;top:10px;text-align:right;font-size:30px;font-weight:800;line-height:1.1;text-shadow:0 0 18px rgba(80,160,255,.5)}
-#score small{display:block;font-size:13px;color:var(--dim);font-weight:400}
-#info{position:absolute;left:50%;top:12px;transform:translateX(-50%);font-size:15px;color:var(--dim);text-align:center;white-space:nowrap}
-#info b{display:block;color:var(--ink);font-size:19px;font-weight:700}
-#boss{position:absolute;left:50%;top:64px;transform:translateX(-50%);display:none;gap:5px;align-items:center}
-#boss.on{display:flex}
-#boss span{font-size:13px;color:#ffb3ab;margin-right:6px}
-#boss i{width:26px;height:9px;border-radius:3px;background:var(--red);box-shadow:0 0 10px var(--red)}
-#boss i.off{background:rgba(255,255,255,.13);box-shadow:none}
-#msg{position:fixed;left:0;right:0;top:30%;text-align:center;font-size:clamp(28px,5.4vw,56px);font-weight:800;line-height:1.05;padding:0 16px;text-shadow:0 0 28px rgba(70,160,255,.9);opacity:0;transition:opacity .35s;pointer-events:none}
-#msg small{display:block;font-size:clamp(16px,2.3vw,22px);font-weight:400;color:var(--dim);margin-top:10px;text-shadow:0 1px 8px #000}
-#pop{position:fixed;left:0;right:0;top:57%;text-align:center;font-size:24px;font-weight:700;opacity:0;pointer-events:none;text-shadow:0 0 14px rgba(0,0,0,.8)}
-#flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 40%,rgba(255,25,15,.7));opacity:0}
-#ind{position:fixed;inset:0;pointer-events:none}
-#ind svg{position:absolute;width:clamp(48px,7vw,84px);height:auto;opacity:0;filter:drop-shadow(0 0 10px #ff2a1a) drop-shadow(0 0 22px #ff2a1a);transition:opacity .12s}
-#ind svg path{fill:none;stroke:#ff5a46;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
-#ind .r{right:4%;top:44%}
-#ind .l{left:4%;top:44%;transform:scaleX(-1)}
-#ind .t{left:50%;top:6%;transform:translateX(-50%) rotate(-90deg)}
-#ind .b{left:8%;bottom:8%;transform:scaleX(-1) rotate(-40deg)}
-#ind .c{left:50%;top:50%;transform:translate(-50%,-50%);width:clamp(70px,11vw,130px)}
-#ind .c circle{fill:none;stroke:#ff5a46;stroke-width:6}
-#ind svg.fast{filter:drop-shadow(0 0 10px #ffa020) drop-shadow(0 0 22px #ffa020)}
-#ind svg.fast path,#ind svg.fast circle{stroke:#ffd23a}
-#ind svg.fast.show{animation-duration:.1s}
-#ind svg.show{opacity:1;animation:pulse .28s ease-in-out infinite alternate}
-@keyframes pulse{to{filter:drop-shadow(0 0 4px #ff2a1a) drop-shadow(0 0 40px #ff2a1a)}}
-#hint{position:fixed;left:0;right:0;bottom:18px;text-align:center;font-size:16px;color:var(--dim);pointer-events:none;text-shadow:0 1px 8px #000;padding:0 200px}
-#cam{position:fixed;right:12px;bottom:12px;width:clamp(130px,17vw,200px);border-radius:10px;overflow:hidden;border:1px solid rgba(150,190,255,.35);display:none;background:#000}
-#cam.on{display:block}
-#camc{width:100%;display:block}
-#camstat{position:absolute;left:0;right:0;bottom:0;font-size:12px;padding:3px 8px;background:rgba(0,0,0,.6);color:var(--ink)}
-.btnbar{position:fixed;right:12px;top:72px;display:none;gap:8px}
-.btnbar.on{display:flex}
-#rotate{position:fixed;inset:0;display:none;place-items:center;background:radial-gradient(circle at 50% 40%,#0c1c40,#03060f);z-index:60;text-align:center;padding:24px}
-#rotate h2{margin:12px 0 6px;font-size:28px}#rotate p{margin:0 0 18px;opacity:.85}
-#rotate .rphone{width:110px;height:110px;animation:rph 2.4s ease-in-out infinite}
-@keyframes rph{0%,25%{transform:rotate(0)}55%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
-@media (orientation:portrait) and (pointer:coarse) and (max-width:820px){#rotate{display:grid}}
-#pause{position:fixed;inset:0;display:none;place-items:center;background:rgba(3,8,22,.62);backdrop-filter:blur(3px);z-index:30}#pause.on{display:grid}
-#pause .pbox{text-align:center;padding:26px 30px;border-radius:16px;background:rgba(10,24,54,.9);border:1px solid rgba(127,212,255,.45);max-width:min(440px,88vw)}
-#pause h2{margin:0 0 6px;font-size:30px}#pause .prow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}#pause .psub{font-size:13px;opacity:.75;min-height:1.2em;margin:12px 0 0}
-button{font:600 16px 'Oxanium',system-ui,sans-serif;color:var(--ink);background:rgba(20,40,80,.55);border:1px solid rgba(120,180,255,.55);border-radius:10px;padding:10px 18px;min-height:46px;cursor:pointer;transition:background .15s,transform .1s}
-button:hover{background:rgba(40,90,170,.7)}
-button:active{transform:scale(.97)}
-button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-button.big{font-size:19px;padding:14px 24px;min-height:56px}
-button.main{background:linear-gradient(180deg,#2f8cff,#1b5fd0);border-color:#8cc6ff;box-shadow:0 0 24px rgba(60,150,255,.45)}
-#forceBtn{position:fixed;left:16px;bottom:16px;width:84px;height:84px;border-radius:50%;display:none;font-size:15px;padding:0;background:rgba(40,80,160,.45);pointer-events:auto}
-.screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;overflow:auto}
-.screen.on{display:flex}
-.screen>.card{margin:auto}
-#start{background:radial-gradient(ellipse at 50% 40%,rgba(4,6,18,.25),rgba(3,4,12,.88) 75%)}
-.card{width:min(720px,100%);text-align:center}
-h1{margin:0;font-size:clamp(44px,9vw,96px);font-weight:800;line-height:1;letter-spacing:.02em;color:#f2f7ff;text-shadow:0 0 30px rgba(70,160,255,.85),0 0 80px rgba(70,160,255,.45)}
-.logo{display:block;width:clamp(72px,12vw,112px);height:auto;margin:0 auto 6px;filter:drop-shadow(0 0 22px rgba(255,90,40,.35)) drop-shadow(0 0 10px rgba(80,160,255,.25))}
-.by{margin:0 0 2px;font-size:clamp(15px,2.2vw,20px);color:var(--dim);letter-spacing:.04em}
-.sub{margin:12px auto 22px;color:var(--dim);font-size:clamp(16px,2.4vw,20px);max-width:560px}
-.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:12px 0}
-.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 8px;text-align:left}
-.how div{background:rgba(15,25,55,.55);border:1px solid rgba(120,170,255,.25);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--dim)}
-.how b{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
-.how svg{width:34px;height:34px;display:block;margin-bottom:6px}
-@media(max-width:620px){.how{grid-template-columns:minmax(0,1fr)}#hint{padding:0 16px;bottom:110px}}
-.opts{display:flex;flex-wrap:wrap;gap:16px 22px;justify-content:center;align-items:center;margin:14px 0 4px;font-size:14px;color:var(--dim)}
-.sw{display:flex;gap:8px;align-items:center}
-.sw button{width:34px;height:34px;min-height:34px;padding:0;border-radius:50%;border:2px solid transparent}
-.sw button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 14px currentColor}
-.seg{display:inline-flex;border:1px solid rgba(120,180,255,.45);border-radius:10px;overflow:hidden}
-.seg button{border:0;border-radius:0;min-height:36px;padding:6px 12px;font-size:14px;background:transparent}
-.seg button[aria-pressed=true]{background:rgba(60,130,240,.55)}
-input[type=range]{accent-color:var(--acc);width:120px}
-#err{color:#ffb4a8;max-width:600px;margin:10px auto 0;font-size:15px;min-height:1px}
-.note{font-size:13px;color:#7f8fb3;margin-top:14px}
-#loading{background:rgba(3,4,12,.82)}
-#calib{background:rgba(3,4,12,.55)}
-#calib .card{max-width:460px;text-align:center}
-#calib h2{margin:0 0 6px}
-#calTxt{font-size:24px;font-weight:800;margin:10px 0 4px}
-#calib i{display:block;width:min(340px,76vw);height:8px;margin:14px auto;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
-#calib i b{display:block;height:100%;width:0;background:#c9a0ff;transition:width .1s}
-#calSteps{display:flex;gap:8px;justify-content:center;margin-top:8px}
-#calSteps span{padding:4px 10px;border-radius:10px;border:1px solid #3a4a6a;font-size:13px;color:#7f8fb3}
-#calSteps span.on{border-color:#c9a0ff;color:#e6dbff}
-#calSteps span.ok{border-color:#5be39a;color:#bff5d6}
-.hc{position:fixed;left:0;top:0;transform:translate(-50%,-160%);padding:3px 10px;border-radius:12px;font-size:13px;font-weight:700;background:rgba(6,14,32,.72);border:1.5px solid #56657f;color:#9db0d6;pointer-events:none;display:none;white-space:nowrap;z-index:5}
-.hc.sw{color:#bfe0ff;border-color:#45a8ff}.hc.fo{color:#dff0ff;border-color:#9fd0ff}.hc.gr{color:#efe6ff;border-color:#b98cff;box-shadow:0 0 12px rgba(185,140,255,.5)}.hc.no{opacity:.5;box-shadow:none}.hc.du{color:#fff3c4;border-color:#ffc83a;box-shadow:0 0 12px rgba(255,200,60,.5)}
-#cpb{background:#ffc83a}#cbar.ready #cpb{animation:pulse .3s ease-in-out infinite alternate}
-#gripBtn,#dualBtn{position:fixed;bottom:16px;width:84px;height:84px;border-radius:50%;display:none;font-size:15px;padding:0;pointer-events:auto}
-#gripBtn{left:110px;background:rgba(110,70,170,.5)}#dualBtn{right:16px;background:rgba(160,120,20,.55)}
-.recal{margin-top:6px;font-size:13px;padding:5px 12px}
-#loading p{font-size:20px}
-#loading i{display:block;width:min(360px,80vw);height:6px;margin:14px auto;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
-#loading b{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
-#over{align-items:flex-start;padding-top:7vh;pointer-events:none}
-#over .card{pointer-events:auto;background:rgba(6,10,26,.72);border:1px solid rgba(120,170,255,.3);border-radius:16px;padding:20px 24px;width:min(520px,100%)}
-#over h2{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05}
-#over .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:14px 0}
-#over .stats div{background:rgba(255,255,255,.05);border-radius:10px;padding:8px}
-#over .stats b{display:block;font-size:24px}
-#over .stats span{font-size:13px;color:var(--dim)}
-#over p{margin:6px 0;color:var(--dim);font-size:14px}
-@media(max-height:560px){.logo{width:52px;margin-bottom:2px}h1{font-size:40px}.sub{display:none}.sub{margin:6px auto 10px;font-size:15px}.how{margin:10px 0 4px}.how div{padding:8px 10px;font-size:13px}.how svg{display:none}button.big{min-height:48px;padding:10px 18px;font-size:17px}.note{margin-top:6px}}
-@media(max-width:600px){#info{top:78px;font-size:13px}#info b{font-size:16px}#boss{top:122px}#score{font-size:24px}.bars{width:42vw}}
-#ver{position:fixed;left:10px;bottom:6px;font-size:11px;color:var(--dim);opacity:.55;pointer-events:none;display:none;z-index:5}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <!-- Statistiche anonime senza cookie (GoatCounter) -->
 <script data-goatcounter="https://frankmaso.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -220,15 +100,16 @@ input[type=range]{accent-color:var(--acc);width:120px}
 <div class="screen" id="over"><div class="card"><h2 id="otitle">Vittoria</h2><div class="stats" id="ostats"></div><p id="obest"></p><div class="row"><button class="main" id="bRetry" type="button">Riprova</button><button id="bMenu" type="button">Menu</button></div><p>Con la mano: colpisci un pannello con la lama.</p></div></div>
 
 <script type="module">
-// Versione del gioco: deve coincidere con package.json (controllato da scripts/verifica-versione.mjs)
-const VERSIONE='1.1.0';
-// Copia di prova (/starblade/prova/, ramo prova): salvataggi separati ed eventi marcati, per non toccare i dati veri
-const PROVA=/\/prova\//.test(location.pathname),PREF=PROVA?'lamaStellare.prova.':'lamaStellare.';
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {VERSIONE} from './js/versione.js';
+import {PROVA,store,CP} from './js/salvataggi.js';
+import {$,clamp,lerp,rand,pick,smooth,V,UP,ZAX,_a,_b,_c,_d,_e,_f,_g,C1,C2,lerpAng,segSeg,pointSeg,mkCanvas,tex,dotTex} from './js/util.js';
+import {sfx} from './js/audio.js';
+import {track,trackVer} from './js/statistiche.js';
 {
 // Librerie e modello dentro il sito (web/vendor/, preparati da scripts/vendor.mjs)
 const MP=new URL('vendor/mediapipe',location.href).href;
@@ -237,76 +118,12 @@ const MODEL=MP+'/hand_landmarker.task';
 // spegnerle: le fermiamo qui, rispondendo "ok" senza contattare nessuno. Il gioco non parla con altri
 // servizi a parte GoatCounter (anonimo).
 {const f=window.fetch.bind(window);window.fetch=(u,o)=>{try{if(new URL(u instanceof Request?u.url:String(u),location.href).hostname==='odml.pa.googleapis.com')return Promise.resolve(new Response(null,{status:204}))}catch(e){/* indirizzo non valido: lo gestisce fetch */}return f(u,o)}}
-const $=s=>document.querySelector(s);
-const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
-const smooth=t=>t*t*(3-2*t);
-const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
-const UP=V(0,1,0), ZAX=V(0,0,1);
-const _a=V(),_b=V(),_c=V(),_d=V(),_e=V(),_f=V(),_g=V(),C1=V(),C2=V();
-// checkpoint per modalità: livello / ondata / fase raggiunti (si azzerano completando la sfida)
-const CP={get(k){return(store.get('cp',{})||{})[k]||1},set(k,v){const c=store.get('cp',{})||{};if(v>(c[k]||1)||v===1){c[k]=v;store.set('cp',c)}},label(k,n){return k==='training'?'livello '+n:k==='waves'?'ondata '+n:n>=3?'fase finale':'fase '+n},
-  dal(k,n){return(k==='training'?'dal ':k==='waves'?'dall\'':'dalla ')+this.label(k,n)},sei(k,n){return 'Sei '+(k==='training'?'al ':k==='waves'?'all\'':'alla ')+this.label(k,n)}};
-const store={get(k,d){try{const v=localStorage.getItem(PREF+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(PREF+k,JSON.stringify(v))}catch(e){}}};
-
-/* closest distance between segments p1q1 and p2q2 (o1,o2 get the closest points) */
-function lerpAng(a,b,t){const d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*t}
-function segSeg(p1,q1,p2,q2,o1=C1,o2=C2){
-  const d1=_a.subVectors(q1,p1),d2=_b.subVectors(q2,p2),r=_c.subVectors(p1,p2);
-  const a=d1.dot(d1),e=d2.dot(d2),f=d2.dot(r);let s,t;
-  if(a<=1e-9&&e<=1e-9){s=t=0}
-  else if(a<=1e-9){s=0;t=clamp(f/e,0,1)}
-  else{const c=d1.dot(r);if(e<=1e-9){t=0;s=clamp(-c/a,0,1)}else{const b=d1.dot(d2),den=a*e-b*b;s=den!==0?clamp((b*f-c*e)/den,0,1):0;t=(b*s+f)/e;if(t<0){t=0;s=clamp(-c/a,0,1)}else if(t>1){t=1;s=clamp((b-c)/a,0,1)}}}
-  o1.copy(p1).addScaledVector(d1,s);o2.copy(p2).addScaledVector(d2,t);return o1.distanceTo(o2);
-}
-function pointSeg(p,a,b){const ab=_d.subVectors(b,a);const t=clamp(_e.subVectors(p,a).dot(ab)/Math.max(ab.lengthSq(),1e-9),0,1);return _f.copy(a).addScaledVector(ab,t).distanceTo(p)}
-function mkCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
-function tex(c,rep){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep)}return t}
-
-const dotTex=(()=>{const c=mkCanvas(64,64),g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'#fff');gr.addColorStop(.3,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
 /* ================= STATE ================= */
 const COLORS=[['Blu','#3a9cff'],['Verde','#3dff72'],['Viola','#b45cff'],['Oro','#ffc93a']];
 const G={state:'start',input:'mouse',hp:100,force:100,score:0,combo:0,time:0,mode:null,stats:{},timers:[],shake:0,swingCd:0,
   color:store.get('color','#3a9cff'),sens:store.get('sens',1.1),axis:store.get('axis','grip'),env:store.get('env','space'),best:store.get('best',{}),dead:0,lastMode:null};
 const isTouch=matchMedia('(pointer:coarse)').matches;
 
-/* ================= AUDIO ================= */
-class Sfx{
-  init(){
-    if(this.ctx){if(this.ctx.state==='suspended')this.ctx.resume();return}
-    try{const AC=window.AudioContext||window.webkitAudioContext;this.ctx=new AC()}catch(e){return}
-    const c=this.ctx;this.out=c.createDynamicsCompressor();this.out.connect(c.destination);
-    this.master=c.createGain();this.master.gain.value=.6;this.master.connect(this.out);
-    const len=c.sampleRate*2,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;this.nbuf=buf;
-    this.hum=this.makeHum(88);this.hum2=this.makeHum(61);
-  }
-  makeHum(f){const c=this.ctx,o1=c.createOscillator(),o2=c.createOscillator(),o3=c.createOscillator(),fl=c.createBiquadFilter(),g=c.createGain(),g3=c.createGain();
-    o1.type=o2.type='sawtooth';o3.type='sine';o1.frequency.value=f;o2.frequency.value=f*1.013;o3.frequency.value=f*2;
-    fl.type='lowpass';fl.frequency.value=340;fl.Q.value=3;g.gain.value=0;g3.gain.value=.5;
-    o1.connect(fl);o2.connect(fl);o3.connect(g3);g3.connect(fl);fl.connect(g);g.connect(this.master);o1.start();o2.start();o3.start();
-    return{o1,o2,fl,g,f}}
-  setHum(h,ign,speed,vol=1){if(!this.ctx||!h)return;const t=this.ctx.currentTime,s=Math.min(speed,9),fr=h.f*(1+s*.045);
-    h.g.gain.setTargetAtTime(ign*vol*(.05+s*.022),t,.04);h.o1.frequency.setTargetAtTime(fr,t,.04);h.o2.frequency.setTargetAtTime(fr*1.013,t,.04);h.fl.frequency.setTargetAtTime(320+s*260,t,.04)}
-  tone(type,f0,f1,dur,vol,delay=0){if(!this.ctx)return;const c=this.ctx,t=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();
-    o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(f1,1),t+dur);
-    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g);g.connect(this.master);o.start(t);o.stop(t+dur+.05)}
-  noise(dur,type,f0,f1,q,vol,delay=0){if(!this.ctx)return;const c=this.ctx,t=c.currentTime+delay,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();
-    s.buffer=this.nbuf;f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(f1,20),t+dur);f.Q.value=q;
-    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(f);f.connect(g);g.connect(this.master);s.start(t,Math.random()*1.2);s.stop(t+dur+.05)}
-  ignite(){this.tone('sawtooth',55,180,.32,.22);this.noise(.3,'bandpass',600,3200,1.5,.25)}
-  retract(){this.tone('sawtooth',180,45,.32,.16);this.noise(.25,'bandpass',2500,500,1.5,.12)}
-  blaster(){this.tone('sawtooth',1500,160,.22,.15);this.tone('square',2300,300,.12,.05)}
-  deflect(){this.tone('sine',2800,650,.14,.22);this.noise(.1,'highpass',4000,2000,.7,.25);this.tone('sawtooth',420,200,.1,.08)}
-  clash(){this.noise(.35,'bandpass',3000,900,2.5,.75);this.tone('square',1300,600,.15,.1);this.tone('sawtooth',240,90,.3,.22)}
-  hit(){this.noise(.35,'bandpass',1500,300,1.5,.55);this.tone('sawtooth',300,60,.3,.22)}
-  cut(){this.noise(.25,'bandpass',2000,400,2,.5);this.tone('sawtooth',260,70,.25,.18)}
-  swing(){this.noise(.3,'bandpass',400,1800,1.2,.3)}
-  boom(){this.noise(.9,'lowpass',1200,60,.8,.8);this.tone('sine',110,30,.6,.6)}
-  force(){this.noise(.8,'lowpass',180,2400,1.2,.8);this.tone('sine',70,28,.7,.6)}
-  hurt(){this.tone('square',160,55,.28,.18);this.noise(.2,'lowpass',800,200,1,.35)}
-  beep(f=1800){this.tone('sine',f,f*.98,.08,.07)}
-  ui(){this.tone('triangle',900,1400,.12,.1)}
-}
-const sfx=new Sfx();
 
 /* ================= RENDERER ================= */
 const canvas=$('#c');
@@ -1556,7 +1373,6 @@ function startMode(k,from=1){setMenuRes(false);$('#ver').style.display='none';se
   $('#cbar').hidden=!Dual.unlocked;
   hint('');setAtmos(k);G.mode.start(from);if(k==='waves')Waves.newWave();if(from>1)G.timers.push({t:.2,fn:()=>pop('Ripresa '+CP.dal(k,from),'#9fe6ff')});chkOrient()}
 // Eventi anonimi per GoatCounter; se lo script è bloccato (es. adblock) non succede nulla
-function track(path,title){if(PROVA){path='prova-'+path;title='[prova] '+(title||path)}try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path,title:title||path,event:true})}catch(e){}}
 function endMode(win){if(G.state!=='play')return;G.state=win?'result':'dying';G.dead=0;const m=G.mode,k=m.key;track(`fine-${k}-${win?'vinta':'persa'}`,`${m.name}: ${win?'vinta':'persa'}`);if(win)CP.set(k,1);
   const best=G.best[k]||0,isBest=G.score>best;if(isBest){G.best[k]=G.score;store.set('best',G.best)}
   showInd(null);$('#forceBtn').style.display='none';$('#gripBtn').style.display='none';$('#dualBtn').style.display='none';Grip.reset();
@@ -1570,7 +1386,6 @@ $('#bMenu').onclick=()=>{sfx.ui();goMenu()};
 $('#menuBtn').onclick=()=>{sfx.ui();goMenu()};
 $('#pauseBtn').onclick=()=>{sfx.ui();setPause(true)};$('#resumeBtn').onclick=()=>{sfx.ui();setPause(false)};$('#pmenuBtn').onclick=()=>{sfx.ui();setPause(false);goMenu()};
 $('#ver').textContent='v'+VERSIONE+(PROVA?' · PROVA':'');
-let verTracked=false;const trackVer=()=>{if(!verTracked){verTracked=true;track('versione-'+VERSIONE,'Versione '+VERSIONE)}};
 $('#bHand').onclick=()=>{trackVer();track('controllo-mano','Gioca con la mano');startHand()};
 $('#bMouse').onclick=()=>{trackVer();track('controllo-mouse','Gioca con mouse o touch');sfx.init();G.input='mouse';$('#start').classList.remove('on');$('#err').textContent='';goMenu()};
 // options
