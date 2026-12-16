@@ -32,7 +32,7 @@ Il gioco è in `web/`: `index.html` (solo HTML), `style.css` e i moduli JavaScri
 | `addestramento.js`, `ondate.js`, `duello.js` | le tre modalità: `Training`, `Waves`, `Duel` |
 | `menu.js` | pannelli 3D del menu, ritratti dei nemici |
 | `mano.js` | webcam, MediaPipe, gesti (`H`, `F`), `Calib`, pausa e ripresa col pugno, orientamento (`VERTICALE`), recupero webcam |
-| `gesti.js` | misure della mano libera (punte↔palmo `pc`, pollice↔dita `tg`, con profondità corretta) e `statoLibera`; nessuna dipendenza. Test: `tests/gesti.spec.js` con mani 3D sintetiche (`tests/mano3d.cjs`) |
+| `gesti.js` | misure della mano libera (punte↔palmo `pc`, pollice↔dita `tg`, con profondità corretta) e `statoLibera`; nessuna dipendenza. Vale per entrambe le mani: spada solo con pugno vero. Test: `tests/gesti.spec.js` con mani 3D sintetiche (`tests/mano3d.cjs`) e mani vere (`tests/dati/mani-vere.json`) |
 | `input-mouse.js` | mouse, touch, tastiera |
 | `spada.js` | `saber`, scia, posa della lama (`tgtP/tgtD`, `curP/curD`) |
 | `poteri.js` | spinta della Forza, presa (`Grip`), doppia lama (`Dual`) |

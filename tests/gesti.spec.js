@@ -37,3 +37,28 @@ test('il pugno scatta solo dopo 0,25 s fermo', async ({ page }) => {
   }, h);
   expect(st).toEqual(['mid', 'mid', 'mid', 'fist']);
 });
+
+// Mani vere (foto di prova di MediaPipe, ruotate): vedi tests/dati/LEGGIMI.md
+const VERE = createRequire(import.meta.url)('./dati/mani-vere.json');
+
+test('mani vere: pugno solo se chiuso col pollice sulle dita', async ({ page }) => {
+  await page.goto('./');
+  await page.waitForFunction(() => window.__LS);
+  const st = await page.evaluate((mani) => mani.map(h => { const L = window.__LS, a = L.analyze(h.lm, h.wl, 1); return L.freeState(a, 'none'); }), VERE);
+  const atteso = { pugno: 'fist', 'pollice-aperto': 'grip', 'indice-su': 'grip', vittoria: 'grip', aperta: 'open' };
+  const sbagli = VERE.map((h, i) => [h, st[i]]).filter(([h, s]) => s !== atteso[h.gesto]).map(([h, s]) => `${h.gesto} ${h.rot}°: ${s}`);
+  expect(sbagli).toEqual([]);
+});
+
+test('mano della spada: pollice aperto non accende la lama, una mano sola in pinza fa la presa', async ({ page }) => {
+  await page.goto('./');
+  await page.waitForFunction(() => window.__LS);
+  const prova = (gesto) => page.evaluate(async ([mani]) => {
+    const L = window.__LS;
+    for (let i = 0; i < 12; i++) { const h = mani[i % mani.length]; L.processHands({ landmarks: [h.lm], worldLandmarks: [h.wl] }); await new Promise(r => setTimeout(r, 40)); }
+    return { spada: L.H.stable, libera: L.F.st };
+  }, [VERE.filter(h => h.gesto === gesto && h.rot === 0)]);
+  expect(await prova('pugno')).toMatchObject({ spada: 'fist' });
+  expect(await prova('pollice-aperto')).toEqual({ spada: 'mid', libera: 'grip' });
+  expect(await prova('pugno')).toMatchObject({ spada: 'fist' });
+});

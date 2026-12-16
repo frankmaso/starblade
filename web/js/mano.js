@@ -75,15 +75,19 @@ export function processHands(res){
   if(Calib.active){Calib.feed(hs);H.status='calibrazione';return}
   let si=-1;
   if(H.sc&&now-H.last<.5){let best=1e9;hs.forEach((h,i)=>{const d=Math.hypot(h.cx-H.sc.x,h.cy-H.sc.y);if(d<best){best=d;si=i}});if(best>.28)si=-1}
-  if(si<0){si=hs.findIndex(h=>h.state==='fist');if(si<0)si=0}
-  const s=hs[si];H.last=now;H.sc={x:s.cx,y:s.cy};
-  if(s.state===H.pend)H.pc++;else{H.pend=s.state;H.pc=1}
-  const prev=H.stable;if(H.pc>=2&&s.state!=='mid')H.stable=s.state;if(H.stable==='none'&&s.state==='mid')H.stable='mid';
+  // Spada = solo un pugno vero (stessa regola della mano libera): pinza o pollice aperto non accendono la lama
+  const vero=(h,prev)=>h.state==='fist'&&statoLibera(h,prev,TH)==='fist';
+  if(si<0){si=hs.findIndex(h=>vero(h,'none'));if(si<0)si=0}
+  const s=hs[si],sst=s.state==='fist'&&!vero(s,H.stable==='fist'?'fist':'none')?'mid':s.state;H.last=now;H.sc={x:s.cx,y:s.cy};
+  if(sst===H.pend)H.pc++;else{H.pend=sst;H.pc=1}
+  const prev=H.stable;if(H.pc>=2&&sst!=='mid')H.stable=sst;if(H.pc>=2&&sst==='mid'&&H.stable==='fist')H.stable='mid';if(H.stable==='none'&&sst==='mid')H.stable='mid';
   if(H.stable==='open'&&prev!=='open'&&prev!=='none')forcePush(mapPos(s).add(V(0,0,-.1)));
   if(H.stable==='fist'){H.fistSeen=true;if(H.refN.length<30){H.refN.push(s.size);const so=[...H.refN].sort((a,b)=>a-b);H.ref=so[so.length>>1]}else H.ref=lerp(H.ref,s.size,.002);
     mapPos(s,H.tp);mapDir(s,H.td)}
   let off=null;hs.forEach((h,i)=>{if(i!==si&&(!off||h.size>off.size))off=h});
-  updFree(off,now);chips(s,off);
+  // una mano sola, né pugno né aperta (pinza, pollice aperto): fa la presa della Forza
+  const sola=!off&&sst==='mid'&&H.stable!=='fist';if(sola)off=s;
+  updFree(off,now);chips(sola?null:s,off);
   H.status=(H.stable==='fist'?'pugno: lama accesa':H.stable==='open'?'mano aperta: Forza':'chiudi il pugno')+(off?' · mano libera: '+({open:'aperta',grip:'pinza',fist:'pugno',mid:'—'}[F.st]||'—'):'')+
     (PROVA&&off?` [palmo ${off.pc.toFixed(2)}/${TH.pc.toFixed(2)} · pollice ${off.tg.toFixed(2)}/${TH.tg.toFixed(2)}]`:'')}
 export const F={st:'none',cnt:0,last:-9,f0:-1},_fp=V();

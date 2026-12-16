@@ -1,9 +1,11 @@
 // Controllo con la mano: riconoscimento MediaPipe vero su una webcam finta di Chromium,
-// più mani sintetiche (tests/mano.cjs). Verifica il recupero della webcam nei casi difficili.
+// più mani vere registrate (tests/dati/mani-vere.json). Verifica il recupero della webcam nei casi difficili.
 import { createRequire } from 'node:module';
 import { test, expect } from './fixtures.js';
 
-const mano = createRequire(import.meta.url)('./mano.cjs');
+const VERE = createRequire(import.meta.url)('./dati/mani-vere.json');
+// mani vere dalle foto di prova di MediaPipe (tests/dati/LEGGIMI.md)
+const mano = (gesto) => VERE.find((h) => h.gesto === gesto && h.rot === 0);
 const cam = (page) => page.evaluate(() => ({ viva: window.__LS.camAge() < 1000, riavvii: window.__LS.G.camRestarts || 0 }));
 
 test('la webcam si riprende da pausa, stop, blocco e errori del riconoscimento @lento', async ({ page }) => {
@@ -43,13 +45,13 @@ test('la webcam si riprende da pausa, stop, blocco e errori del riconoscimento @
   // F: pugno già chiuso quando si mette in pausa → resta in pausa; aprire e richiudere → riprende
   await page.evaluate(() => { const lm = window.__LS.lmRef(); lm.detectForVideo = () => window.__fake || { landmarks: [], worldLandmarks: [] }; window.__LS.setPause(false); });
   const mani = (a) => page.evaluate((a) => { window.__fake = { landmarks: a.map((h) => h.lm), worldLandmarks: a.map((h) => h.wl) }; }, a);
-  await mani([mano('fist', 0.5, 0.5, 10)]);
+  await mani([mano('pugno')]);
   await page.waitForTimeout(2500);
   await page.evaluate(() => window.__LS.setPause(true));
   await page.waitForTimeout(4000);
   expect(await page.evaluate(() => window.__LS.G.paused)).toBe(true);
-  await mani([mano('open', 0.5, 0.5, 10)]);
+  await mani([mano('aperta')]);
   await page.waitForTimeout(1500);
-  await mani([mano('fist', 0.5, 0.5, 10)]);
+  await mani([mano('pugno')]);
   await expect.poll(() => page.evaluate(() => window.__LS.G.paused), { timeout: 20_000 }).toBe(false);
 });

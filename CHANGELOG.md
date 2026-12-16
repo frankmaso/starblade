@@ -17,6 +17,9 @@ Accanto a ogni versione c'è il codice del commit pubblicato: serve per tornare 
   la profondità corretta usando la lunghezza delle dita (con le dita verso lo schermo MediaPipe la sbaglia).
   Il pugno deve restare fermo 0,25 s prima di valere. Test con mani 3D sintetiche girate in ogni direzione.
   Nella copia di prova il testo della webcam mostra le misure.
+- Mano della spada: anche lei accende la lama solo con un pugno vero (prima bastavano le dita piegate,
+  anche con il pollice aperto o a pinza). Con una mano sola, la pinza fa la presa della Forza.
+  Test con mani vere (foto di prova di MediaPipe, ruotate) in `tests/dati/`.
 
 ## 1.1.0 (2026-12-16) · commit 58dcaa2
 
