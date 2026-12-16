@@ -23,10 +23,13 @@ async function avviaBot(page, mode) {
 }
 
 for (const mode of ['training', 'waves', 'duel']) {
-  test(`${mode}: 15 secondi di gioco con il bot`, async ({ page }) => {
+  test(`${mode}: 10 secondi di gioco con il bot`, async ({ page }) => {
+    test.setTimeout(300_000);
+    // Finestra piccola: sulle macchine della CI la grafica software è lenta
+    await page.setViewportSize({ width: 480, height: 270 });
     await apriConMouse(page);
     await avviaBot(page, mode);
-    await expect.poll(() => page.evaluate(() => window.__LS.G.time), { timeout: 150_000 }).toBeGreaterThan(15);
+    await expect.poll(() => page.evaluate(() => window.__LS.G.time), { timeout: 240_000, intervals: [2000] }).toBeGreaterThan(10);
     expect(['play', 'over']).toContain(await stato(page));
   });
 }

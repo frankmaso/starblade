@@ -49,20 +49,21 @@ importante esponilo lì perché sia verificabile.
   Modifiche alle statistiche solo con l'OK del proprietario.
 - Prestazioni: deve restare fluido su telefono; in gioco la risoluzione è limitata apposta.
 
-## Come si lavora
+## Come si lavora (leggero, come gp-westcoast)
 
-1. Una issue = un ramo = una pull request piccola (idealmente meno di 400 righe cambiate).
-   Rami degli agenti: `claude/<argomento>`.
-2. **Mai push diretti su `main`**: si passa sempre da pull request con la CI verde.
-3. **Fatto** vuol dire:
-   - `npm run check` verde;
-   - test nuovi o aggiornati per il comportamento cambiato;
-   - per cambiamenti visivi, screenshot (computer e telefono in orizzontale) nella pull request;
-   - una riga in `CHANGELOG.md` sotto `## Prossima versione`.
-4. Nei test il tempo di gioco scorre più lento del reale (grafica software): aspetta condizioni
-   con `expect.poll`, non tempi fissi.
-5. Ogni push su `main` pubblica il sito (workflow `Pubblica`). Per tornare a una versione
-   precedente: Actions → Pubblica → Run workflow → indica il tag o il commit.
+1. Lavora e prova **in locale**: `npm run check` (lint, versione, test rapidi, ~3 min).
+   Prima di una versione nuova anche `npm test` (completo, con webcam vera e duello intero).
+2. Commit e push su `main` con un messaggio che dice cosa cambia. Un push di codice per giro.
+   Niente pull request obbligatorie: si usano solo se serve far vedere qualcosa prima.
+3. GitHub fa solo il minimo (~1 min): lint e versione allineata, poi pubblica il sito.
+   Un commit di soli documenti (`.md`) non fa partire niente. Test nel browser su GitHub solo a mano
+   (Actions → Controlli → Run workflow).
+4. **Fatto** vuol dire: `npm run check` verde in locale, test aggiornati se cambia un comportamento,
+   screenshot (computer e telefono in orizzontale) per i cambiamenti visivi, una riga in `CHANGELOG.md`
+   sotto `## Prossima versione`.
+5. Nei test il tempo di gioco scorre più lento del reale (grafica software): aspetta condizioni
+   con `expect.poll`, non tempi fissi. Al massimo 2 tentativi su GitHub, poi ci si ferma e si chiede.
+6. Per tornare a una versione precedente: Actions → Pubblica → Run workflow → tag o commit.
 
 ## Rilasciare una versione
 
@@ -70,14 +71,14 @@ importante esponilo lì perché sia verificabile.
    cambiamenti grossi).
 2. Aggiorna `version` in `package.json` e `const VERSIONE` in `web/index.html`.
 3. In `CHANGELOG.md` rinomina `## Prossima versione` in `## <numero> (data)`.
-4. Pull request, CI verde, unione: il sito si aggiorna. Poi crea il tag `v<numero>`.
-   I tag e la versione stabile si fanno solo con l'OK del proprietario.
+4. `npm test` completo in locale, push su `main`: il sito si aggiorna. Poi tag `v<numero>`.
+   Le versioni nuove si fanno solo con l'OK del proprietario.
 
 ## Piano di evoluzione
 
-- Fase 0 (questa): repo dedicato, test e CI, versione visibile, regole.
+- Fase 0 (questa): repo dedicato, test in locale, controlli leggeri su GitHub, versione visibile.
 - Fase 1: Vite, dipendenze e modello della mano dentro il sito, canali beta e stabile.
-- Fase 2: divisione del file in moduli, uno per pull request.
+- Fase 2: divisione del file in moduli, un pezzo alla volta.
 - Fase 3: logica separata dalla grafica, ondate e difficoltà in tabelle, test unitari,
   bot di bilanciamento, errori dal campo.
 - Fase 4: modelli di issue, gesti registrati veri, confronto immagini, registro automatico.

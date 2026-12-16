@@ -17,20 +17,20 @@ test('la webcam si riprende da pausa, stop, blocco e errori del riconoscimento @
   await page.locator('#bHand').click();
   await expect.poll(() => page.evaluate(() => window.__LS.G.input), { timeout: 60_000 }).toBe('hand');
   await page.evaluate(() => window.__LS.startMode('training'));
-  await expect.poll(() => cam(page)).toEqual({ viva: true, riavvii: 0 });
+  await expect.poll(() => cam(page), { timeout: 60_000 }).toEqual({ viva: true, riavvii: 0 });
 
   // A: il browser mette in pausa il video → riparte senza riavviare la webcam
   await page.evaluate(() => window.__LS.video.pause());
   await page.waitForTimeout(3000);
-  await expect.poll(() => cam(page)).toEqual({ viva: true, riavvii: 0 });
+  await expect.poll(() => cam(page), { timeout: 60_000 }).toEqual({ viva: true, riavvii: 0 });
 
   // B: la traccia della fotocamera termina → la webcam viene riavviata
   await page.evaluate(() => window.__LS.video.srcObject.getVideoTracks()[0].stop());
-  await expect.poll(() => cam(page)).toEqual({ viva: true, riavvii: 1 });
+  await expect.poll(() => cam(page), { timeout: 90_000 }).toEqual({ viva: true, riavvii: 1 });
 
   // C: flusso congelato (nessun fotogramma nuovo) → riavvio
   await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 64; c.height = 48; c.getContext('2d').fillRect(0, 0, 64, 48); const v = window.__LS.video; v.srcObject = c.captureStream(0); v.play(); });
-  await expect.poll(() => cam(page)).toEqual({ viva: true, riavvii: 2 });
+  await expect.poll(() => cam(page), { timeout: 90_000 }).toEqual({ viva: true, riavvii: 2 });
 
   // D: app in background con video in pausa → pausa automatica e webcam viva al ritorno
   await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); window.__LS.video.pause(); });

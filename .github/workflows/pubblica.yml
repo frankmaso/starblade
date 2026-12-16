@@ -3,6 +3,8 @@ name: Pubblica
 on:
   push:
     branches: [main]
+    # un commit di soli documenti non fa partire niente
+    paths-ignore: ['**.md', 'docs/**']
   # Per tornare a una versione precedente: Run workflow e indica tag o commit (es. v1.0.0)
   workflow_dispatch:
     inputs:
@@ -18,7 +20,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   controlli:

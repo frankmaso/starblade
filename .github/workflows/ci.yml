@@ -1,44 +1,54 @@
+# Controlli su GitHub, leggeri come in gp-westcoast: su GitHub gira solo il minimo (~1 min),
+# i test nel browser si fanno in locale prima del push (CLAUDE.md, "Come si lavora").
+#  - a ogni push su main (dal workflow Pubblica): lint e versione allineata;
+#  - test nel browser su GitHub solo a mano: Actions → Controlli → Run workflow
+#    (gh workflow run ci.yml -f blocco=<parte del nome>, vuoto = tutti).
 name: Controlli
 
 on:
-  pull_request:
   workflow_call:
+  workflow_dispatch:
+    inputs:
+      blocco:
+        description: 'parte del nome di un test (es. webcam); vuoto = tutti'
+        required: false
+        default: ''
 
 permissions:
   contents: read
 
 jobs:
-  controlli:
-    name: Lint, versione e test
+  controllo:
+    name: Lint e versione
+    if: github.event_name != 'workflow_dispatch'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
+        with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run lint
       - run: npm run verifica
-      - name: Browser per i test
-        run: npx playwright install --with-deps chromium
-      - name: Modello della mano (in cache)
-        uses: actions/cache@v4
-        with:
-          path: .cache
-          key: modello-mano-float16-1
+
+  browser:
+    name: Test nel browser (a mano)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: true
+      BLOCCO: ${{ inputs.blocco }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/cache@v4
+        with: { path: .cache, key: modello-mano-float16-1 }
       - run: node scripts/scarica-modello.mjs
-      - name: Test end-to-end
-        run: npx playwright test --trace off
-        env:
-          CI: true
-      - name: Rapporto dei test
-        if: failure()
+      - run: npx playwright test --trace off ${BLOCCO:+-g "$BLOCCO"}
+      - if: failure()
         uses: actions/upload-artifact@v4
-        with:
-          name: rapporto-test
-          path: |
-            playwright-report/
-            test-results/
-          retention-days: 7
+        with: { name: rapporto-test, path: 'playwright-report/', retention-days: 7 }
