@@ -72,7 +72,8 @@ importante esponilo lì perché sia verificabile.
    sotto `## Prossima versione`.
 6. Nei test il tempo di gioco scorre più lento del reale (grafica software): aspetta condizioni
    con `expect.poll`, non tempi fissi. Al massimo 2 tentativi su GitHub, poi ci si ferma e si chiede.
-7. Per tornare a una versione precedente: Actions → Pubblica → Run workflow → tag o commit.
+7. Per tornare a una versione precedente: Actions → Pubblica → Run workflow → codice del commit
+   scritto accanto alla versione in `CHANGELOG.md`.
 
 ## Rilasciare una versione
 
@@ -80,7 +81,10 @@ importante esponilo lì perché sia verificabile.
    cambiamenti grossi).
 2. Aggiorna `version` in `package.json` e `const VERSIONE` in `web/index.html`.
 3. In `CHANGELOG.md` rinomina `## Prossima versione` in `## <numero> (data)`.
-4. `npm test` completo in locale, push su `main`: il sito si aggiorna. Poi tag `v<numero>`.
+4. `npm test` completo in locale, push su `main`: il sito si aggiorna.
+5. Subito dopo, in `CHANGELOG.md` aggiungi al titolo della versione il codice breve del commit
+   pubblicato (`## 1.2.0 (data) · commit abc1234`) e fai push: è il segnalibro per tornare indietro.
+   Niente tag Git: da questo ambiente non si possono creare.
    Le versioni nuove si fanno solo con l'OK del proprietario.
 
 ## Piano di evoluzione

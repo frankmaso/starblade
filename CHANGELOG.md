@@ -1,15 +1,18 @@
 # Registro delle modifiche
 
+Accanto a ogni versione c'è il codice del commit pubblicato: serve per tornare a quella versione
+(Actions → Pubblica → Run workflow → codice del commit).
+
 ## Prossima versione
 
-## 1.1.0 (2026-12-16)
+## 1.1.0 (2026-12-16) · commit 58dcaa2
 
 - Il gioco non dipende più da servizi esterni: Three.js, MediaPipe, il modello della mano e il
   font Oxanium sono dentro il sito. Funziona anche se jsdelivr o Google Fonts hanno problemi.
 - Bloccate le statistiche d'uso che MediaPipe inviava a Google.
 - Copia di prova su /starblade/prova/, con salvataggi separati.
 
-## 1.0.0 (2026-12-16)
+## 1.0.0 (2026-12-16) · commit 974197b
 
 Prima versione con numero, nel nuovo repo dedicato.
 

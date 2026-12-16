@@ -8,11 +8,11 @@ on:
     branches: [main]
     # un commit di soli documenti non fa partire niente
     paths-ignore: ['**.md', 'docs/**']
-  # Per tornare a una versione precedente: Run workflow e indica tag o commit (es. v1.0.0)
+  # Per tornare a una versione precedente: Run workflow e indica il commit scritto in CHANGELOG.md
   workflow_dispatch:
     inputs:
       ref:
-        description: Tag, ramo o commit da pubblicare su /starblade/
+        description: Codice del commit (da CHANGELOG.md) o ramo da pubblicare su /starblade/
         required: true
         default: main
 
