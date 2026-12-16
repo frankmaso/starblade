@@ -32,11 +32,12 @@ principale uno alla volta.
 | `js/util.js` | `$`, matematica (`clamp`, `lerp`, ...), vettori temporanei `_a.._g`, segmenti, canvas e texture |
 | `js/audio.js` | `sfx`, suoni generati con Web Audio |
 | `js/statistiche.js` | `track`, `trackVer` (GoatCounter) |
+| `js/motore.js` | stato `G`, `COLORS`, `isTouch`, renderer, scena, camera, bloom, `resize` |
+| `js/arene.js` | cielo e luci, `buildSpace/buildDesert/buildVolcano`, `ENVS`, `useEnv`, atmosfera per modalità |
 
 Nel modulo principale restano le sezioni segnate da commenti `/* ===== NOME ===== */`:
 
-STATE (stato `G`) · RENDERER · WORLD (arene
-`buildSpace/buildDesert/buildVolcano`, `ENVS`) · SABER · FX · BOLTS · HUD · FORCE · FORCE GRIP
+SABER · FX · BOLTS · HUD · FORCE · FORCE GRIP
 (`Grip`) · DUAL BLADE (`Dual`) · INPUT mouse/touch · INPUT HAND (MediaPipe, `H`, `Calib`, controllo
 webcam) · MATERIALS · MODE TRAINING/WAVES/DUEL (`Training`, `Waves`, `Duel`, nemici `make*`) ·
 PANELS (menu 3D) · FLOW (`goMenu`, `chooseStart`, `startMode`, pausa, orientamento) · LOOP.
