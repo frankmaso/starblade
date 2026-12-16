@@ -36,8 +36,13 @@ export function analyze(lm,wl,asp){
 export const CAL0={cf:.95,cg:1.45,co:1.95,gf:.35,gg:.75};
 export let CAL=store.get('calib',null),TH;
 export function setTH(){const c=CAL||CAL0;TH={t1:(c.cf+c.cg)/2,t2:(c.cg+c.co)/2,g:(c.gf+c.gg)/2}}setTH();
-// free hand: classified by 3D finger curl (calibrated), not by the 2D finger count: a C-shaped hand can look "open" in 2D
-export function freeState(h){if(!h)return'none';if(h.cr>=TH.t2)return'open';if(h.cr>TH.t1)return h.gap>TH.g?'grip':'mid';return'fist'}
+// Mano libera: si classifica con la piegatura 3D delle dita (calibrata), non col conteggio 2D delle dita.
+// Pugno = SOLO dita chiuse e pollice accostato all'indice. Mano ben aperta = spinta della Forza.
+// Tutto il resto (semi-aperta, chiusa male, pollice staccato, mano girata di lato) = presa della Forza.
+// Inerzia: se la mano è già in presa, per diventare pugno deve chiudersi in modo netto.
+export function freeState(h,prev){if(!h)return'none';if(h.cr>=TH.t2)return'open';
+  const strict=prev==='grip',chiuse=h.cr<=(strict?TH.t1-.06:TH.t1),pollice=h.gap<=(strict?TH.g*.8:TH.g);
+  return chiuse&&pollice?'fist':'grip'}
 /* calibration */
 export const Calib={active:false,step:0,n:0,S:[[],[],[]],done:null,
   steps:[['fist','Chiudi il pugno','Tienilo fermo davanti alla webcam'],['open','Apri la mano','Dita ben distese, palmo verso la webcam'],['grip','Fai la pinza','Mano a C, come un omino Lego: dita piegate insieme, pollice staccato']],
@@ -83,7 +88,7 @@ export function processHands(res){
   H.status=(H.stable==='fist'?'pugno: lama accesa':H.stable==='open'?'mano aperta: Forza':'chiudi il pugno')+(off?' · mano libera: '+({open:'aperta',grip:'pinza',fist:'pugno',mid:'—'}[F.st]||'—'):'')}
 export const F={st:'none',cnt:0,last:-9},_fp=V();
 export function updFree(h,now){
-  const fs=freeState(h);if(fs===F.st)F.cnt++;else{F.st=fs;F.cnt=1}
+  const fs=freeState(h,F.st);if(fs===F.st)F.cnt++;else{F.st=fs;F.cnt=1}
   if(!h||G.paused){Grip.aim=null;if(h)F.last=now;return}
   F.last=now;const nx=h.cx*2-1,ny=-(h.cy*2-1);
   if(Dual.on){Grip.aim=null;if(fs==='fist'){mapPos(h,Dual.tp);mapDir(h,Dual.td);Dual.seen=now}return}

@@ -11,6 +11,8 @@ Accanto a ogni versione c'è il codice del commit pubblicato: serve per tornare 
 - Fase 2, passo 3: effetti e modelli dei nemici in moduli separati; tolto codice mai usato.
 - Fase 2, passo 4: tutto il resto in moduli (spada, colpi, HUD, poteri, controlli, modalità, menu,
   flusso, ciclo di gioco); `index.html` è solo HTML. Nuovi test per i poteri e la fine partita.
+- Mano libera: il pugno vale solo con dita chiuse e pollice accostato all'indice; mano semi-aperta,
+  chiusa male o girata di lato = presa della Forza (prima, girando la pinza, diventava pugno).
 
 ## 1.1.0 (2026-12-16) · commit 58dcaa2
 
