@@ -20,6 +20,11 @@ Accanto a ogni versione c'è il codice del commit pubblicato: serve per tornare 
 - Mano della spada: anche lei accende la lama solo con un pugno vero (prima bastavano le dita piegate,
   anche con il pollice aperto o a pinza). Con una mano sola, la pinza fa la presa della Forza.
   Test con mani vere (foto di prova di MediaPipe, ruotate) in `tests/dati/`.
+- Duello a livelli: ogni vittoria il Cavaliere torna più forte (livello nel menu e all'inizio del duello,
+  fino al livello 8). Carica e colpisce più in fretta, resta scoperto meno, ha più vita (da 8 a 12) e
+  fa più danno; raffiche più lunghe, più finte, si sposta di lato prima di colpire. Novità per livello:
+  2 fendenti in diagonale, 3 colpi ritardati e poi velocissimi, 4 doppie finte, 5 freccia che appare
+  all'ultimo. Il livello 1 resta com'era. Parametri in `diff()` in `duello.js`; test `duello.spec.js`.
 
 ## 1.1.0 (2026-12-16) · commit 58dcaa2
 

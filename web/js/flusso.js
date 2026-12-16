@@ -1,4 +1,5 @@
 // Flusso di gioco: menu, scelta del checkpoint, avvio e fine partita, pausa, orientamento.
+import {livello} from './duello.js';
 import {ENVS,envKey,setAtmos,useEnv} from './arene.js';
 import {sfx} from './audio.js';
 import {clearBolts} from './colpi.js';
@@ -36,7 +37,7 @@ export function goMenu(){setMenuRes(true);$('#ver').style.display='block';setPau
   const L=menuLayout();menuKey=JSON.stringify(L);
   addPanel('Addestramento','Para i colpi del drone.'+bs('training'),'#45a8ff',...L.tr,()=>chooseStart('training'),['drone'],L.s);
   addPanel('Ondate','Respingi droidi e sfere.'+bs('waves'),'#ffa040',...L.wv,()=>chooseStart('waves'),['droide','ruota'],L.s);
-  addPanel('Duello','Sfida il Cavaliere Cremisi.'+bs('duel'),'#ff4a3a',...L.du,()=>chooseStart('duel'),['cavaliere'],L.s);
+  addPanel('Duello','Sfida il Cavaliere Cremisi.'+(livello()>1?'\nLivello '+livello():'')+bs('duel'),'#ff4a3a',...L.du,()=>chooseStart('duel'),['cavaliere'],L.s);
   const ek=Object.keys(ENVS),nx=ek[(ek.indexOf(envKey)+1)%ek.length];
   addPanel('Arena',ENVS[envKey].name+'\nColpisci per cambiare','#c9a0ff',...L.ar,()=>{setEnv(nx);goMenu()},null,L.s);
   hint(G.input==='hand'?'Accendi la lama (pugno) e colpisci un pannello per scegliere':'Clicca un pannello, oppure taglialo con la lama')}

@@ -29,7 +29,7 @@ Il gioco è in `web/`: `index.html` (solo HTML), `style.css` e i moduli JavaScri
 | `ciclo.js` | ciclo di gioco (`frame`) e `window.__LS` per i test |
 | `flusso.js` | `goMenu`, `chooseStart`, `startMode`, `endMode`, `setEnv`, pulsanti di fine partita |
 | `modalita.js` | `MODES` (elenco delle modalità) |
-| `addestramento.js`, `ondate.js`, `duello.js` | le tre modalità: `Training`, `Waves`, `Duel` |
+| `addestramento.js`, `ondate.js`, `duello.js` | le tre modalità: `Training`, `Waves`, `Duel` ; livelli del Cavaliere in `diff()` / `livello()` (`duelLv` salvato) |
 | `menu.js` | pannelli 3D del menu, ritratti dei nemici |
 | `mano.js` | webcam, MediaPipe, gesti (`H`, `F`), `Calib`, pausa e ripresa col pugno, orientamento (`VERTICALE`), recupero webcam |
 | `gesti.js` | misure della mano libera (punte↔palmo `pc`, pollice↔dita `tg`, con profondità corretta) e `statoLibera`; nessuna dipendenza. Vale per entrambe le mani: spada solo con pugno vero. Test: `tests/gesti.spec.js` con mani 3D sintetiche (`tests/mano3d.cjs`) e mani vere (`tests/dati/mani-vere.json`) |

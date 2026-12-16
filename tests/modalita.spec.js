@@ -34,6 +34,17 @@ for (const mode of ['training', 'waves', 'duel']) {
   });
 }
 
+test('duel livello 5: 10 secondi di gioco con il bot, attacchi nuovi compresi', async ({ page }) => {
+  test.setTimeout(300_000);
+  await page.setViewportSize({ width: 480, height: 270 });
+  await apriConMouse(page);
+  await page.evaluate(() => localStorage.setItem('lamaStellare.duelLv', '5'));
+  await avviaBot(page, 'duel');
+  await expect.poll(() => page.evaluate(() => window.__LS.G.time), { timeout: 240_000, intervals: [2000] }).toBeGreaterThan(10);
+  expect(await page.evaluate(() => window.__LS.Duel.L)).toBe(5);
+  expect(['play', 'over']).toContain(await stato(page));
+});
+
 test('duel: il bot arriva a vincere il duello @lento', async ({ page }) => {
   test.setTimeout(600_000);
   await page.setViewportSize({ width: 480, height: 270 });

@@ -5,7 +5,7 @@ import {Training} from './addestramento.js';
 import {updAtmos,updEnv} from './arene.js';
 import {sfx} from './audio.js';
 import {bolts,updBolts} from './colpi.js';
-import {Duel} from './duello.js';
+import {Duel,diff,livello} from './duello.js';
 import {flashes,sparks,updDebris,updWaves} from './effetti.js';
 import {chooseStart,goMenu,setEnv,startMode} from './flusso.js';
 import {hint,updHud} from './hud.js';
@@ -58,4 +58,4 @@ function frame(now){
   composer.render();
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__LS={analyze,freeState,updFree,VERTICALE,camAge,lmRef:()=>landmarker,CP,setPause,restartCam,video,chooseStart,THREE,makeDrone,makeDroid,makeWheel,makeRoller,makeKnight,scene,camera,Grip,Dual,Calib,F,TH:()=>TH,setEnv,G,H,saber,processHands,ptr,startMode,goMenu,Duel,Waves,Training,bolts};
+window.__LS={livelloDuello:()=>livello(),diffDuello:diff,analyze,freeState,updFree,VERTICALE,camAge,lmRef:()=>landmarker,CP,setPause,restartCam,video,chooseStart,THREE,makeDrone,makeDroid,makeWheel,makeRoller,makeKnight,scene,camera,Grip,Dual,Calib,F,TH:()=>TH,setEnv,G,H,saber,processHands,ptr,startMode,goMenu,Duel,Waves,Training,bolts};
