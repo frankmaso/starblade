@@ -10,7 +10,7 @@ import {flashes,sparks,updDebris,updWaves} from './effetti.js';
 import {chooseStart,goMenu,setEnv,startMode} from './flusso.js';
 import {hint,updHud} from './hud.js';
 import {mouseTarget,ptr} from './input-mouse.js';
-import {Calib,F,H,TH,VERTICALE,analyze,freeState,camAge,camWatch,detect,landmarker,pauseTick,processHands,restartCam,setPause,video} from './mano.js';
+import {Calib,F,H,TH,VERTICALE,analyze,freeState,updFree,camAge,camWatch,detect,landmarker,pauseTick,processHands,restartCam,setPause,video} from './mano.js';
 import {updPanels} from './menu.js';
 import {G,camera,composer,scene} from './motore.js';
 import {makeDroid,makeDrone,makeKnight,makeRoller,makeWheel} from './nemici.js';
@@ -58,4 +58,4 @@ function frame(now){
   composer.render();
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__LS={analyze,freeState,VERTICALE,camAge,lmRef:()=>landmarker,CP,setPause,restartCam,video,chooseStart,THREE,makeDrone,makeDroid,makeWheel,makeRoller,makeKnight,scene,camera,Grip,Dual,Calib,F,TH:()=>TH,setEnv,G,H,saber,processHands,ptr,startMode,goMenu,Duel,Waves,Training,bolts};
+window.__LS={analyze,freeState,updFree,VERTICALE,camAge,lmRef:()=>landmarker,CP,setPause,restartCam,video,chooseStart,THREE,makeDrone,makeDroid,makeWheel,makeRoller,makeKnight,scene,camera,Grip,Dual,Calib,F,TH:()=>TH,setEnv,G,H,saber,processHands,ptr,startMode,goMenu,Duel,Waves,Training,bolts};

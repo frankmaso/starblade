@@ -4,7 +4,8 @@ import {goMenu} from './flusso.js';
 import {banner,hint} from './hud.js';
 import {G} from './motore.js';
 import {Dual,Grip,forcePush} from './poteri.js';
-import {store} from './salvataggi.js';
+import {misure,statoLibera} from './gesti.js';
+import {PROVA,store} from './salvataggi.js';
 import {$,V,clamp,lerp} from './util.js';
 
 // Librerie e modello dentro il sito (web/vendor/, preparati da scripts/vendor.mjs)
@@ -31,18 +32,16 @@ export function analyze(lm,wl,asp){
   let cx=0,cy=0;for(const i of [0,5,9,13,17]){cx+=1-lm[i].x;cy+=lm[i].y}cx/=5;cy/=5;
   const Q=wl?(i=>[wl[i].x,wl[i].y,wl[i].z]):(i=>[P(i)[0],P(i)[1],0]),d3=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),W=Q(0);
   let cr=0;for(const [t,m] of [[8,5],[12,9],[16,13],[20,17]])cr+=d3(Q(t),W)/(d3(Q(m),W)||1);cr/=4;
-  const gap=d3(Q(4),Q(8))/(d3(W,Q(9))||1);
-  return{ext,state:ext<=1?'fist':ext>=4?'open':'mid',ux,uy,fz,size,cx,cy,cr,gap}}
+  const gap=d3(Q(4),Q(8))/(d3(W,Q(9))||1),{pc,tg}=misure([...Array(21)].map((_,i)=>Q(i)));
+  return{ext,state:ext<=1?'fist':ext>=4?'open':'mid',ux,uy,fz,size,cx,cy,cr,gap,pc,tg}}
 export const CAL0={cf:.95,cg:1.45,co:1.95,gf:.35,gg:.75};
 export let CAL=store.get('calib',null),TH;
-export function setTH(){const c=CAL||CAL0;TH={t1:(c.cf+c.cg)/2,t2:(c.cg+c.co)/2,g:(c.gf+c.gg)/2}}setTH();
-// Mano libera: si classifica con la piegatura 3D delle dita (calibrata), non col conteggio 2D delle dita.
-// Pugno = SOLO dita chiuse e pollice accostato all'indice. Mano ben aperta = spinta della Forza.
-// Tutto il resto (semi-aperta, chiusa male, pollice staccato, mano girata di lato) = presa della Forza.
-// Inerzia: se la mano è già in presa, per diventare pugno deve chiudersi in modo netto.
-export function freeState(h,prev){if(!h)return'none';if(h.cr>=TH.t2)return'open';
-  const strict=prev==='grip',chiuse=h.cr<=(strict?TH.t1-.06:TH.t1),pollice=h.gap<=(strict?TH.g*.8:TH.g);
-  return chiuse&&pollice?'fist':'grip'}
+// pc: punte delle dita↔palmo del pugno; con la calibrazione la soglia si avvicina al pugno misurato
+export function setTH(){const c=CAL||CAL0,pf=c.pf??.3,pg=c.pg??.8;
+  TH={t1:(c.cf+c.cg)/2,t2:(c.cg+c.co)/2,g:(c.gf+c.gg)/2,pc:clamp(Math.min(pf+.1,(pf+pg)/2),.34,.5),tg:.35}}setTH();
+// Mano libera: pugno SOLO con le punte delle dita contro il palmo e il pollice appoggiato sulle dita
+// (misure in gesti.js, corrette per la profondità). Mano ben aperta = spinta. Tutto il resto = presa.
+export function freeState(h,prev){return statoLibera(h,prev,TH)}
 /* calibration */
 export const Calib={active:false,step:0,n:0,S:[[],[],[]],done:null,
   steps:[['fist','Chiudi il pugno','Tienilo fermo davanti alla webcam'],['open','Apri la mano','Dita ben distese, palmo verso la webcam'],['grip','Fai la pinza','Mano a C, come un omino Lego: dita piegate insieme, pollice staccato']],
@@ -52,11 +51,11 @@ export const Calib={active:false,step:0,n:0,S:[[],[],[]],done:null,
   feed(hs){if(!this.active||!hs.length)return;const k=this.steps[this.step][0];
     let h=hs.reduce((a,b)=>b.size>a.size?b:a);
     if(k==='fist'){h=hs.find(x=>x.state==='fist');if(!h)return}else if(k==='open'){h=hs.find(x=>x.state==='open');if(!h)return}
-    this.S[this.step].push({cr:h.cr,gap:h.gap,size:h.size});this.n++;$('#calBar').style.width=Math.min(100,this.n/24*100)+'%';
+    this.S[this.step].push({cr:h.cr,gap:h.gap,pc:h.pc,size:h.size});this.n++;$('#calBar').style.width=Math.min(100,this.n/24*100)+'%';
     if(this.n>=24){sfx.beep(1200+this.step*300);this.step++;this.n=0;if(this.step>=3)this.finish();else this.show()}},
   finish(){const med=(a,f)=>{const v=a.map(f).sort((x,y)=>x-y);return v[v.length>>1]};
-    const c={cf:med(this.S[0],x=>x.cr),co:med(this.S[1],x=>x.cr),cg:med(this.S[2],x=>x.cr),gf:med(this.S[0],x=>x.gap),gg:med(this.S[2],x=>x.gap)};
-    const ok=c.cf<c.cg-.08&&c.cg<c.co-.08&&c.gg>c.gf+.08;
+    const c={cf:med(this.S[0],x=>x.cr),co:med(this.S[1],x=>x.cr),cg:med(this.S[2],x=>x.cr),gf:med(this.S[0],x=>x.gap),gg:med(this.S[2],x=>x.gap),pf:med(this.S[0],x=>x.pc),pg:med(this.S[2],x=>x.pc)};
+    const ok=c.cf<c.co-.15&&c.pf<c.pg-.15;
     if(ok){CAL=c;store.set('calib',c);H.refN=this.S[0].map(x=>x.size);const so=[...H.refN].sort((a,b)=>a-b);H.ref=so[so.length>>1]}
     setTH();this.end(ok?'Calibrazione completata':'Gesti poco distinti: uso i valori standard')},
   end(msg){this.active=false;$('#calib').classList.remove('on');const d=this.done;this.done=null;if(d)d(msg)}};
@@ -85,10 +84,13 @@ export function processHands(res){
     mapPos(s,H.tp);mapDir(s,H.td)}
   let off=null;hs.forEach((h,i)=>{if(i!==si&&(!off||h.size>off.size))off=h});
   updFree(off,now);chips(s,off);
-  H.status=(H.stable==='fist'?'pugno: lama accesa':H.stable==='open'?'mano aperta: Forza':'chiudi il pugno')+(off?' · mano libera: '+({open:'aperta',grip:'pinza',fist:'pugno',mid:'—'}[F.st]||'—'):'')}
-export const F={st:'none',cnt:0,last:-9},_fp=V();
+  H.status=(H.stable==='fist'?'pugno: lama accesa':H.stable==='open'?'mano aperta: Forza':'chiudi il pugno')+(off?' · mano libera: '+({open:'aperta',grip:'pinza',fist:'pugno',mid:'—'}[F.st]||'—'):'')+
+    (PROVA&&off?` [palmo ${off.pc.toFixed(2)}/${TH.pc.toFixed(2)} · pollice ${off.tg.toFixed(2)}/${TH.tg.toFixed(2)}]`:'')}
+export const F={st:'none',cnt:0,last:-9,f0:-1},_fp=V();
 export function updFree(h,now){
-  const fs=freeState(h,F.st);if(fs===F.st)F.cnt++;else{F.st=fs;F.cnt=1}
+  // il pugno vale solo se resta tale per 0,25 s (girando la mano non scatta la seconda lama); intanto stato neutro
+  let fs=freeState(h,F.st);if(fs==='fist'&&F.st!=='fist'){if(F.f0<0)F.f0=now;if(now-F.f0<.25)fs='mid'}else if(fs!=='fist')F.f0=-1;
+  if(fs===F.st)F.cnt++;else{F.st=fs;F.cnt=1}
   if(!h||G.paused){Grip.aim=null;if(h)F.last=now;return}
   F.last=now;const nx=h.cx*2-1,ny=-(h.cy*2-1);
   if(Dual.on){Grip.aim=null;if(fs==='fist'){mapPos(h,Dual.tp);mapDir(h,Dual.td);Dual.seen=now}return}

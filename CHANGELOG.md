@@ -13,6 +13,10 @@ Accanto a ogni versione c'è il codice del commit pubblicato: serve per tornare 
   flusso, ciclo di gioco); `index.html` è solo HTML. Nuovi test per i poteri e la fine partita.
 - Mano libera: il pugno vale solo con dita chiuse e pollice accostato all'indice; mano semi-aperta,
   chiusa male o girata di lato = presa della Forza (prima, girando la pinza, diventava pugno).
+- Mano libera, riconoscimento rifatto: il pugno si riconosce dalle punte delle dita contro il palmo, con
+  la profondità corretta usando la lunghezza delle dita (con le dita verso lo schermo MediaPipe la sbaglia).
+  Il pugno deve restare fermo 0,25 s prima di valere. Test con mani 3D sintetiche girate in ogni direzione.
+  Nella copia di prova il testo della webcam mostra le misure.
 
 ## 1.1.0 (2026-12-16) · commit 58dcaa2
 
