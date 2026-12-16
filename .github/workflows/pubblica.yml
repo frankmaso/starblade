@@ -28,14 +28,11 @@ jobs:
     if: github.event_name == 'push'
     uses: ./.github/workflows/ci.yml
 
-  pubblica:
+  pacchetto:
     needs: controlli
     # Su push solo con controlli verdi; a mano (ritorno a una versione) senza ripetere i test
     if: always() && (needs.controlli.result == 'success' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -44,5 +41,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: web
+
+  # Job separato, come nel modello ufficiale: GitHub rende visibile il pacchetto con un po' di ritardo
+  pubblica:
+    needs: pacchetto
+    if: always() && needs.pacchetto.result == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
