@@ -1,0 +1,45 @@
+name: Pubblica
+
+on:
+  push:
+    branches: [main]
+  # Per tornare a una versione precedente: Run workflow e indica tag o commit (es. v1.0.0)
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Tag, ramo o commit da pubblicare
+        required: true
+        default: main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  controlli:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/ci.yml
+
+  pubblica:
+    needs: controlli
+    # Su push solo con controlli verdi; a mano (ritorno a una versione) senza ripetere i test
+    if: always() && (needs.controlli.result == 'success' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deploy
+        uses: actions/deploy-pages@v4
