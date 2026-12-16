@@ -183,7 +183,7 @@ export function buildVolcano(){const W=new THREE.Group();
   vol.position.set(70,52,-330);W.add(vol);
   const crater=new THREE.Mesh(new THREE.CircleGeometry(14,24),new THREE.MeshBasicMaterial({color:C3(3,.9,.2)}));crater.rotation.x=-Math.PI/2;crater.position.set(70,111.5,-330);W.add(crater);
   const glowS=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color:C3(2,.5,.1),transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));glowS.scale.set(120,70,1);glowS.position.set(70,118,-325);W.add(glowS);
-  const smokeM=[],smoke=[];for(let i=0;i<14;i++){const m=new THREE.SpriteMaterial({map:dotTex,color:0x2a1c18,transparent:true,opacity:.5,depthWrite:false,fog:false});const s=new THREE.Sprite(m);s.userData.t=i/14;W.add(s);smoke.push(s)}
+  const smoke=[];for(let i=0;i<14;i++){const m=new THREE.SpriteMaterial({map:dotTex,color:0x2a1c18,transparent:true,opacity:.5,depthWrite:false,fog:false});const s=new THREE.Sprite(m);s.userData.t=i/14;W.add(s);smoke.push(s)}
   // luci della lava
   const lavaLights=[];for(const [x,z] of [[-14,-9],[14,-9],[0,17],[-15,9],[15,9]]){const l=new THREE.PointLight(0xff5a1a,9,26,1.3);l.position.set(x,1.2,z);W.add(l);lavaLights.push(l)}
   // braci e cenere

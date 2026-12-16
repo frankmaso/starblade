@@ -29,17 +29,19 @@ principale uno alla volta.
 |---|---|
 | `js/versione.js` | `VERSIONE` (allineata a `package.json`) |
 | `js/salvataggi.js` | `store` (localStorage con prefisso), checkpoint `CP`, `PROVA` |
-| `js/util.js` | `$`, matematica (`clamp`, `lerp`, ...), vettori temporanei `_a.._g`, segmenti, canvas e texture |
+| `js/util.js` | `$`, matematica (`clamp`, `lerp`, ...), vettori temporanei `_a.._g`, segmenti, `ik2`, canvas e texture, `tipGeo` |
 | `js/audio.js` | `sfx`, suoni generati con Web Audio |
 | `js/statistiche.js` | `track`, `trackVer` (GoatCounter) |
 | `js/motore.js` | stato `G`, `COLORS`, `isTouch`, renderer, scena, camera, bloom, `resize` |
+| `js/effetti.js` | scintille `sparks`, lampi, detriti (`shatter`), onde d'urto |
+| `js/nemici.js` | modelli e materiali dei nemici: `makeDrone`, `makeDroid`, `makeWheel`, `makeRoller`, `makeKnight` |
 | `js/arene.js` | cielo e luci, `buildSpace/buildDesert/buildVolcano`, `ENVS`, `useEnv`, atmosfera per modalità |
 
 Nel modulo principale restano le sezioni segnate da commenti `/* ===== NOME ===== */`:
 
-SABER · FX · BOLTS · HUD · FORCE · FORCE GRIP
+SABER · BOLTS · HUD · FORCE · FORCE GRIP
 (`Grip`) · DUAL BLADE (`Dual`) · INPUT mouse/touch · INPUT HAND (MediaPipe, `H`, `Calib`, controllo
-webcam) · MATERIALS · MODE TRAINING/WAVES/DUEL (`Training`, `Waves`, `Duel`, nemici `make*`) ·
+webcam) · MODE TRAINING/WAVES/DUEL (`Training`, `Waves`, `Duel`) ·
 PANELS (menu 3D) · FLOW (`goMenu`, `chooseStart`, `startMode`, pausa, orientamento) · LOOP.
 
 Altri file: `web/assets/` (ritratti dei nemici per il menu), icone, `og.jpg` (anteprima nei link),

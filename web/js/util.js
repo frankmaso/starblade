@@ -22,3 +22,7 @@ export function mkCanvas(w,h){const c=document.createElement('canvas');c.width=w
 export function tex(c,rep){const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep)}return t}
 
 export const dotTex=(()=>{const c=mkCanvas(64,64),g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'#fff');gr.addColorStop(.3,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+export const tipGeo=new THREE.SphereGeometry(1,12,8);
+export function ik2(a,t,l1,l2,pole,outMid,outEnd){const d=_a.subVectors(t,a);let L=d.length();L=clamp(L,.02,l1+l2-.002);const dir=d.normalize().clone();
+  const x=(l1*l1-l2*l2+L*L)/(2*L),h=Math.sqrt(Math.max(0,l1*l1-x*x));const pv=pole.clone().addScaledVector(dir,-pole.dot(dir)).normalize();
+  outMid.copy(a).addScaledVector(dir,x).addScaledVector(pv,h);outEnd.copy(a).addScaledVector(dir,L)}

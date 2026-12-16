@@ -8,6 +8,7 @@ Accanto a ogni versione c'è il codice del commit pubblicato: serve per tornare 
 - Fase 2, primo passo: CSS in `style.css`; versione, salvataggi, utilità, audio e statistiche in
   moduli separati (`web/js/`). Nessun cambiamento nel gioco.
 - Fase 2, passo 2: motore (stato, renderer, scena, camera) e arene in moduli separati.
+- Fase 2, passo 3: effetti e modelli dei nemici in moduli separati; tolto codice mai usato.
 
 ## 1.1.0 (2026-12-16) · commit 58dcaa2
 
