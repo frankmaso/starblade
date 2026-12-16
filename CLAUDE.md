@@ -19,30 +19,40 @@ Online su https://frankmaso.github.io/starblade/ (GitHub Pages da questo repo).
 | `npm test` | Tutti i test, compresi `@lento` (webcam vera, duello vinto dal bot) |
 | `npm run check` | Tutto quello che fa la CI |
 
-## Struttura (ancora un file unico, fino alla fase 2)
+## Struttura
 
-Il gioco è in `web/`: `index.html` (HTML e il modulo principale), `style.css`, e i moduli in
-`web/js/` (moduli nativi del browser, niente bundler). Fase 2 in corso: i pezzi escono dal modulo
-principale uno alla volta.
+Il gioco è in `web/`: `index.html` (solo HTML), `style.css` e i moduli JavaScript in `web/js/`
+(moduli nativi del browser, niente bundler). Il punto d'ingresso è `js/ciclo.js`.
 
 | Modulo | Contenuto |
 |---|---|
-| `js/versione.js` | `VERSIONE` (allineata a `package.json`) |
-| `js/salvataggi.js` | `store` (localStorage con prefisso), checkpoint `CP`, `PROVA` |
-| `js/util.js` | `$`, matematica (`clamp`, `lerp`, ...), vettori temporanei `_a.._g`, segmenti, `ik2`, canvas e texture, `tipGeo` |
-| `js/audio.js` | `sfx`, suoni generati con Web Audio |
-| `js/statistiche.js` | `track`, `trackVer` (GoatCounter) |
-| `js/motore.js` | stato `G`, `COLORS`, `isTouch`, renderer, scena, camera, bloom, `resize` |
-| `js/effetti.js` | scintille `sparks`, lampi, detriti (`shatter`), onde d'urto |
-| `js/nemici.js` | modelli e materiali dei nemici: `makeDrone`, `makeDroid`, `makeWheel`, `makeRoller`, `makeKnight` |
-| `js/arene.js` | cielo e luci, `buildSpace/buildDesert/buildVolcano`, `ENVS`, `useEnv`, atmosfera per modalità |
+| `ciclo.js` | ciclo di gioco (`frame`) e `window.__LS` per i test |
+| `flusso.js` | `goMenu`, `chooseStart`, `startMode`, `endMode`, `setEnv`, pulsanti di fine partita |
+| `modalita.js` | `MODES` (elenco delle modalità) |
+| `addestramento.js`, `ondate.js`, `duello.js` | le tre modalità: `Training`, `Waves`, `Duel` |
+| `menu.js` | pannelli 3D del menu, ritratti dei nemici |
+| `mano.js` | webcam, MediaPipe, gesti (`H`, `F`), `Calib`, pausa e ripresa col pugno, orientamento (`VERTICALE`), recupero webcam |
+| `input-mouse.js` | mouse, touch, tastiera |
+| `spada.js` | `saber`, scia, posa della lama (`tgtP/tgtD`, `curP/curD`) |
+| `poteri.js` | spinta della Forza, presa (`Grip`), doppia lama (`Dual`) |
+| `colpi.js` | colpi blaster (`bolts`, `fireBolt`) |
+| `hud.js` | barre, punteggio, messaggi (`hint`, `banner`) |
+| `nemici.js` | modelli e materiali dei nemici (`make*`) |
+| `effetti.js` | scintille, lampi, detriti, onde d'urto |
+| `arene.js` | cielo, luci, tre arene, atmosfera |
+| `motore.js` | stato `G`, renderer, scena, camera, bloom |
+| `salvataggi.js` | `store` (localStorage), checkpoint `CP`, `PROVA` |
+| `statistiche.js` | `track`, `trackVer` (GoatCounter) |
+| `audio.js` | `sfx`, suoni generati con Web Audio |
+| `util.js` | `$`, matematica, vettori temporanei `_a.._g`, segmenti, `ik2`, canvas e texture |
+| `versione.js` | `VERSIONE` |
 
-Nel modulo principale restano le sezioni segnate da commenti `/* ===== NOME ===== */`:
-
-SABER · BOLTS · HUD · FORCE · FORCE GRIP
-(`Grip`) · DUAL BLADE (`Dual`) · INPUT mouse/touch · INPUT HAND (MediaPipe, `H`, `Calib`, controllo
-webcam) · MODE TRAINING/WAVES/DUEL (`Training`, `Waves`, `Duel`) ·
-PANELS (menu 3D) · FLOW (`goMenu`, `chooseStart`, `startMode`, pausa, orientamento) · LOOP.
+I moduli si importano a vicenda (per esempio le modalità chiamano `endMode` e il flusso avvia le
+modalità). Funziona perché a caricamento nessun modulo usa subito un altro modulo del ciclo: il
+codice che gira all'avvio crea solo oggetti, e le chiamate tra moduli avvengono dopo, durante il
+gioco. Se aggiungi codice che all'avvio usa un altro modulo e il gioco non parte con "Cannot access
+... before initialization", è questo: rendi l'accesso ritardato (vedi `modalita.js`).
+Una variabile `let` si riassegna solo nel modulo che la dichiara (il lint lo controlla).
 
 Altri file: `web/assets/` (ritratti dei nemici per il menu), icone, `og.jpg` (anteprima nei link),
 `manifest.webmanifest`. `web/vendor/` contiene tutto ciò che prima arrivava da fuori: Three.js
@@ -106,7 +116,7 @@ importante esponilo lì perché sia verificabile.
 - Fase 0 (fatta): repo dedicato, test in locale, controlli leggeri su GitHub, versione visibile.
 - Fase 1 (fatta): librerie, modello della mano e font dentro il sito, copia di prova. Senza
   bundler: non serve finché il gioco è un file solo.
-- Fase 2: divisione del file in moduli, un pezzo alla volta.
+- Fase 2 (fatta): il gioco diviso in moduli in `web/js/`.
 - Fase 3: logica separata dalla grafica, ondate e difficoltà in tabelle, test unitari,
   bot di bilanciamento, errori dal campo.
 - Fase 4: modelli di issue, gesti registrati veri, confronto immagini, registro automatico.

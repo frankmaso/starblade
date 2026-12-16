@@ -31,3 +31,16 @@ test('ripresa di duello e addestramento, vittoria azzera il checkpoint', async (
   await page.evaluate(() => { window.__LS.CP.set('training', 4); window.__LS.Training.dur = window.__LS.Training.t + 0.2; });
   await expect.poll(() => page.evaluate(() => window.__LS.CP.get('training'))).toBe(1);
 });
+
+test('fine partita: Riprova riparte, Menu torna al menu', async ({ page }) => {
+  await apriConMouse(page);
+  const vinci = () => page.evaluate(() => { const L = window.__LS; L.startMode('training'); L.Training.dur = L.Training.t + 0.2; });
+  await vinci();
+  await expect(page.locator('#over')).toBeVisible({ timeout: 60_000 });
+  await page.locator('#bRetry').click();
+  await expect.poll(() => stato(page)).toBe('play');
+  await vinci();
+  await expect(page.locator('#over')).toBeVisible({ timeout: 60_000 });
+  await page.locator('#bMenu').click();
+  await expect.poll(() => stato(page)).toBe('menu');
+});

@@ -9,6 +9,8 @@ Accanto a ogni versione c'è il codice del commit pubblicato: serve per tornare 
   moduli separati (`web/js/`). Nessun cambiamento nel gioco.
 - Fase 2, passo 2: motore (stato, renderer, scena, camera) e arene in moduli separati.
 - Fase 2, passo 3: effetti e modelli dei nemici in moduli separati; tolto codice mai usato.
+- Fase 2, passo 4: tutto il resto in moduli (spada, colpi, HUD, poteri, controlli, modalità, menu,
+  flusso, ciclo di gioco); `index.html` è solo HTML. Nuovi test per i poteri e la fine partita.
 
 ## 1.1.0 (2026-12-16) · commit 58dcaa2
 
