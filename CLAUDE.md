@@ -11,15 +11,15 @@ Online su https://frankmaso.github.io/starblade/ (GitHub Pages da questo repo).
 | Comando | Cosa fa |
 |---|---|
 | `npm ci` | Installa le dipendenze (Three.js, MediaPipe e Playwright a versioni bloccate) |
-| `node scripts/scarica-modello.mjs` | Scarica una volta il modello della mano in `.cache/` (serve ai test della webcam) |
+| `npm run vendor` | Rigenera `web/vendor/` (librerie, modello della mano, font) dopo un cambio di versione in `package.json` |
 | `npm run serve` | Gioco su http://localhost:8123/starblade/ |
 | `npm run lint` | Controllo del codice (errori veri, non lo stile) |
-| `npm run verifica` | Versione allineata tra `package.json`, gioco e `CHANGELOG.md` |
+| `npm run verifica` | Versione allineata tra `package.json`, gioco e `CHANGELOG.md`; `web/vendor/` allineato |
 | `npm run test:rapido` | Test end-to-end senza quelli lunghi (circa 2-3 minuti) |
 | `npm test` | Tutti i test, compresi `@lento` (webcam vera, duello vinto dal bot) |
 | `npm run check` | Tutto quello che fa la CI |
 
-## Struttura (fase 0: ancora un file unico)
+## Struttura (ancora un file unico, fino alla fase 2)
 
 Il gioco è `web/index.html` (HTML + CSS + un modulo JavaScript). Le sezioni del modulo sono
 segnate da commenti `/* ===== NOME ===== */`:
@@ -31,8 +31,13 @@ webcam) · MATERIALS · MODE TRAINING/WAVES/DUEL (`Training`, `Waves`, `Duel`, n
 PANELS (menu 3D) · FLOW (`goMenu`, `chooseStart`, `startMode`, pausa, orientamento) · LOOP.
 
 Altri file: `web/assets/` (ritratti dei nemici per il menu), icone, `og.jpg` (anteprima nei link),
-`manifest.webmanifest`. Le dipendenze arrivano da CDN in produzione; nei test vengono servite da
-`node_modules` (vedi `tests/fixtures.js`), con le stesse versioni.
+`manifest.webmanifest`. `web/vendor/` contiene tutto ciò che prima arrivava da fuori: Three.js
+(con i soli addon usati), MediaPipe (bundle e wasm), il modello della mano, il font Oxanium. Si
+genera con `npm run vendor` dalle versioni bloccate e sta nel repository; `ELENCO.txt` elenca i file
+con le impronte. Non si modifica a mano.
+
+**Nessun servizio esterno** a parte GoatCounter: i test falliscono se il gioco fa una richiesta
+verso l'esterno. Le statistiche d'uso che MediaPipe invierebbe a Google sono bloccate nel gioco.
 
 `window.__LS` è l'aggancio di debug usato dai test: non rimuoverlo, e quando aggiungi stato
 importante esponilo lì perché sia verificabile.
@@ -53,17 +58,21 @@ importante esponilo lì perché sia verificabile.
 
 1. Lavora e prova **in locale**: `npm run check` (lint, versione, test rapidi, ~3 min).
    Prima di una versione nuova anche `npm test` (completo, con webcam vera e duello intero).
-2. Commit e push su `main` con un messaggio che dice cosa cambia. Un push di codice per giro.
-   Niente pull request obbligatorie: si usano solo se serve far vedere qualcosa prima.
-3. GitHub fa solo il minimo (~1 min): lint e versione allineata, poi pubblica il sito.
+2. **Prima sulla copia di prova:** push sul ramo `prova`, che va su
+   https://frankmaso.github.io/starblade/prova/ (salvataggi separati, eventi delle statistiche
+   marcati `prova-`, scritta PROVA nel menu). Il proprietario prova, anche dal telefono.
+3. **Solo dopo l'OK esplicito del proprietario** si porta su `main` (`git merge --ff-only prova`
+   da `main`, poi push): diventa la versione pubblica. Correzioni minime e documenti possono
+   andare direttamente su `main`. Niente pull request obbligatorie.
+4. GitHub fa solo il minimo (~1 min): lint, versione e `web/vendor/` allineati, poi pubblica il sito.
    Un commit di soli documenti (`.md`) non fa partire niente. Test nel browser su GitHub solo a mano
    (Actions → Controlli → Run workflow).
-4. **Fatto** vuol dire: `npm run check` verde in locale, test aggiornati se cambia un comportamento,
+5. **Fatto** vuol dire: `npm run check` verde in locale, test aggiornati se cambia un comportamento,
    screenshot (computer e telefono in orizzontale) per i cambiamenti visivi, una riga in `CHANGELOG.md`
    sotto `## Prossima versione`.
-5. Nei test il tempo di gioco scorre più lento del reale (grafica software): aspetta condizioni
+6. Nei test il tempo di gioco scorre più lento del reale (grafica software): aspetta condizioni
    con `expect.poll`, non tempi fissi. Al massimo 2 tentativi su GitHub, poi ci si ferma e si chiede.
-6. Per tornare a una versione precedente: Actions → Pubblica → Run workflow → tag o commit.
+7. Per tornare a una versione precedente: Actions → Pubblica → Run workflow → tag o commit.
 
 ## Rilasciare una versione
 
@@ -76,8 +85,9 @@ importante esponilo lì perché sia verificabile.
 
 ## Piano di evoluzione
 
-- Fase 0 (questa): repo dedicato, test in locale, controlli leggeri su GitHub, versione visibile.
-- Fase 1: Vite, dipendenze e modello della mano dentro il sito, canali beta e stabile.
+- Fase 0 (fatta): repo dedicato, test in locale, controlli leggeri su GitHub, versione visibile.
+- Fase 1 (fatta): librerie, modello della mano e font dentro il sito, copia di prova. Senza
+  bundler: non serve finché il gioco è un file solo.
 - Fase 2: divisione del file in moduli, un pezzo alla volta.
 - Fase 3: logica separata dalla grafica, ondate e difficoltà in tabelle, test unitari,
   bot di bilanciamento, errori dal campo.

@@ -1,31 +1,15 @@
-// Base comune dei test: dipendenze servite da node_modules (niente CDN),
-// raccolta degli errori della pagina e scorciatoie per avviare il gioco.
+// Base comune dei test: il gioco deve funzionare solo con i suoi file (web/, compreso web/vendor/).
+// Qualunque richiesta verso l'esterno, a parte le statistiche (spente), fa fallire il test.
 import { test as base, expect } from '@playwright/test';
-import { existsSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 
-const NM = fileURLToPath(new URL('../node_modules/', import.meta.url));
-const TYPES = { js: 'text/javascript', mjs: 'text/javascript', wasm: 'application/wasm', task: 'application/octet-stream' };
-// Il modello della mano viene scaricato una volta (scripts/scarica-modello.mjs) e servito da qui
-export const MODELLO = fileURLToPath(new URL('../.cache/hand_landmarker.task', import.meta.url));
-
-function local(url) {
-  if (url.includes('three@0.187.0/')) return NM + 'three/' + url.split('three@0.187.0/')[1];
-  if (url.includes('tasks-vision@1.2.3/')) return NM + '@mediapipe/tasks-vision/' + url.split('tasks-vision@1.2.3/')[1];
-  if (url.includes('hand_landmarker.task') && existsSync(MODELLO)) return MODELLO;
-  return null;
-}
-
-/** Prepara una pagina: dipendenze locali, statistiche spente, errori raccolti in `errori`. */
+/** Prepara una pagina: statistiche spente, richieste esterne bloccate, errori raccolti in `errori`. */
 export async function prepara(page, errori) {
   page.on('pageerror', (e) => errori.push(e.message));
-  await page.route(/^https:\/\/(cdn\.jsdelivr\.net|storage\.googleapis\.com)\//, async (r) => {
-    const f = local(r.request().url());
-    if (!f || !existsSync(f)) return r.fulfill({ status: 404 });
-    const ext = f.split('.').pop();
-    return r.fulfill({ body: readFileSync(f), headers: { 'content-type': TYPES[ext] || 'application/octet-stream', 'access-control-allow-origin': '*' } });
+  await page.route(/^https?:\/\/(?!localhost[:/])/, (r) => {
+    errori.push('richiesta esterna: ' + r.request().url());
+    return r.abort();
   });
-  // Statistiche disattivate nei test
+  // Registrata dopo, quindi controllata prima (Playwright prova le regole dall'ultima)
   await page.route(/gc\.zgo\.at|goatcounter\.com/, (r) => r.fulfill({ status: 204 }));
 }
 

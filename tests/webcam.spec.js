@@ -1,14 +1,12 @@
 // Controllo con la mano: riconoscimento MediaPipe vero su una webcam finta di Chromium,
 // più mani sintetiche (tests/mano.cjs). Verifica il recupero della webcam nei casi difficili.
-import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { test, expect, MODELLO } from './fixtures.js';
+import { test, expect } from './fixtures.js';
 
 const mano = createRequire(import.meta.url)('./mano.cjs');
 const cam = (page) => page.evaluate(() => ({ viva: window.__LS.camAge() < 1000, riavvii: window.__LS.G.camRestarts || 0 }));
 
 test('la webcam si riprende da pausa, stop, blocco e errori del riconoscimento @lento', async ({ page }) => {
-  test.skip(!existsSync(MODELLO), 'Modello assente: esegui node scripts/scarica-modello.mjs');
   test.setTimeout(300_000);
   await page.setViewportSize({ width: 960, height: 540 });
   await page.goto('./');

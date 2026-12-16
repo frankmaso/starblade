@@ -1,4 +1,4 @@
-// Server locale minimo: serve web/ all'indirizzo http://localhost:8123/starblade/
+// Server locale minimo: serve web/ all'indirizzo http://localhost:8123/starblade/ (e /starblade/prova/)
 // (stesso percorso di GitHub Pages). Uso: npm run serve  [PORT=xxxx per cambiare porta]
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
@@ -20,7 +20,8 @@ createServer(async (req, res) => {
     return;
   }
   if (!url.pathname.startsWith('/starblade/')) { res.writeHead(404).end(); return; }
-  let rel = decodeURIComponent(url.pathname.slice('/starblade/'.length)) || 'index.html';
+  // /starblade/prova/ serve gli stessi file: in locale la copia di prova è il lavoro corrente
+  let rel = decodeURIComponent(url.pathname.slice('/starblade/'.length)).replace(/^prova(\/|$)/, '') || 'index.html';
   const file = normalize(join(ROOT, rel));
   if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
   try {

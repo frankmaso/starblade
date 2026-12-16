@@ -20,10 +20,9 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://frankmaso.github.io/starblade/og.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Oxanium:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="vendor/fonts/oxanium-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:'Oxanium';font-style:normal;font-weight:200 800;font-display:swap;src:url(vendor/fonts/oxanium-latin.woff2) format('woff2')}
 :root{--ink:#e9f1ff;--dim:#9db0d6;--acc:#45a8ff;--red:#ff4136;--bg:#05060d}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 'Oxanium',system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -143,7 +142,7 @@ input[type=range]{accent-color:var(--acc);width:120px}
 #ver{position:fixed;left:10px;bottom:6px;font-size:11px;color:var(--dim);opacity:.55;pointer-events:none;display:none;z-index:5}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <!-- Statistiche anonime senza cookie (GoatCounter) -->
 <script data-goatcounter="https://frankmaso.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -223,14 +222,21 @@ input[type=range]{accent-color:var(--acc);width:120px}
 <script type="module">
 // Versione del gioco: deve coincidere con package.json (controllato da scripts/verifica-versione.mjs)
 const VERSIONE='1.0.0';
+// Copia di prova (/starblade/prova/, ramo prova): salvataggi separati ed eventi marcati, per non toccare i dati veri
+const PROVA=/\/prova\//.test(location.pathname),PREF=PROVA?'lamaStellare.prova.':'lamaStellare.';
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 {
-const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3';
-const MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+// Librerie e modello dentro il sito (web/vendor/, preparati da scripts/vendor.mjs)
+const MP=new URL('vendor/mediapipe',location.href).href;
+const MODEL=MP+'/hand_landmarker.task';
+// MediaPipe invierebbe a Google statistiche d'uso (odml.pa.googleapis.com) e non ha un'opzione per
+// spegnerle: le fermiamo qui, rispondendo "ok" senza contattare nessuno. Il gioco non parla con altri
+// servizi a parte GoatCounter (anonimo).
+{const f=window.fetch.bind(window);window.fetch=(u,o)=>{try{if(new URL(u instanceof Request?u.url:String(u),location.href).hostname==='odml.pa.googleapis.com')return Promise.resolve(new Response(null,{status:204}))}catch(e){/* indirizzo non valido: lo gestisce fetch */}return f(u,o)}}
 const $=s=>document.querySelector(s);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rand=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
 const smooth=t=>t*t*(3-2*t);
@@ -240,7 +246,7 @@ const _a=V(),_b=V(),_c=V(),_d=V(),_e=V(),_f=V(),_g=V(),C1=V(),C2=V();
 // checkpoint per modalità: livello / ondata / fase raggiunti (si azzerano completando la sfida)
 const CP={get(k){return(store.get('cp',{})||{})[k]||1},set(k,v){const c=store.get('cp',{})||{};if(v>(c[k]||1)||v===1){c[k]=v;store.set('cp',c)}},label(k,n){return k==='training'?'livello '+n:k==='waves'?'ondata '+n:n>=3?'fase finale':'fase '+n},
   dal(k,n){return(k==='training'?'dal ':k==='waves'?'dall\'':'dalla ')+this.label(k,n)},sei(k,n){return 'Sei '+(k==='training'?'al ':k==='waves'?'all\'':'alla ')+this.label(k,n)}};
-const store={get(k,d){try{const v=localStorage.getItem('lamaStellare.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('lamaStellare.'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem(PREF+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(PREF+k,JSON.stringify(v))}catch(e){}}};
 
 /* closest distance between segments p1q1 and p2q2 (o1,o2 get the closest points) */
 function lerpAng(a,b,t){const d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*t}
@@ -1550,7 +1556,7 @@ function startMode(k,from=1){setMenuRes(false);$('#ver').style.display='none';se
   $('#cbar').hidden=!Dual.unlocked;
   hint('');setAtmos(k);G.mode.start(from);if(k==='waves')Waves.newWave();if(from>1)G.timers.push({t:.2,fn:()=>pop('Ripresa '+CP.dal(k,from),'#9fe6ff')});chkOrient()}
 // Eventi anonimi per GoatCounter; se lo script è bloccato (es. adblock) non succede nulla
-function track(path,title){try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path,title:title||path,event:true})}catch(e){}}
+function track(path,title){if(PROVA){path='prova-'+path;title='[prova] '+(title||path)}try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path,title:title||path,event:true})}catch(e){}}
 function endMode(win){if(G.state!=='play')return;G.state=win?'result':'dying';G.dead=0;const m=G.mode,k=m.key;track(`fine-${k}-${win?'vinta':'persa'}`,`${m.name}: ${win?'vinta':'persa'}`);if(win)CP.set(k,1);
   const best=G.best[k]||0,isBest=G.score>best;if(isBest){G.best[k]=G.score;store.set('best',G.best)}
   showInd(null);$('#forceBtn').style.display='none';$('#gripBtn').style.display='none';$('#dualBtn').style.display='none';Grip.reset();
@@ -1563,7 +1569,7 @@ $('#bRetry').onclick=()=>{sfx.ui();if(G.lastMode)startMode(G.lastMode)};
 $('#bMenu').onclick=()=>{sfx.ui();goMenu()};
 $('#menuBtn').onclick=()=>{sfx.ui();goMenu()};
 $('#pauseBtn').onclick=()=>{sfx.ui();setPause(true)};$('#resumeBtn').onclick=()=>{sfx.ui();setPause(false)};$('#pmenuBtn').onclick=()=>{sfx.ui();setPause(false);goMenu()};
-$('#ver').textContent='v'+VERSIONE;
+$('#ver').textContent='v'+VERSIONE+(PROVA?' · PROVA':'');
 let verTracked=false;const trackVer=()=>{if(!verTracked){verTracked=true;track('versione-'+VERSIONE,'Versione '+VERSIONE)}};
 $('#bHand').onclick=()=>{trackVer();track('controllo-mano','Gioca con la mano');startHand()};
 $('#bMouse').onclick=()=>{trackVer();track('controllo-mouse','Gioca con mouse o touch');sfx.init();G.input='mouse';$('#start').classList.remove('on');$('#err').textContent='';goMenu()};

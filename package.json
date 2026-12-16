@@ -7,7 +7,8 @@
   "scripts": {
     "serve": "node scripts/serve.mjs",
     "lint": "eslint .",
-    "verifica": "node scripts/verifica-versione.mjs",
+    "verifica": "node scripts/verifica-versione.mjs && node scripts/vendor.mjs --check",
+    "vendor": "node scripts/vendor.mjs",
     "test": "playwright test --trace off",
     "test:rapido": "playwright test --trace off --grep-invert @lento",
     "check": "npm run lint && npm run verifica && npm run test:rapido"
