@@ -2,6 +2,8 @@
 
 ## Prossima versione
 
+## 1.1.0 (2026-12-16)
+
 - Il gioco non dipende più da servizi esterni: Three.js, MediaPipe, il modello della mano e il
   font Oxanium sono dentro il sito. Funziona anche se jsdelivr o Google Fonts hanno problemi.
 - Bloccate le statistiche d'uso che MediaPipe inviava a Google.
