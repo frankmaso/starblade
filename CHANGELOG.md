@@ -3,7 +3,7 @@
 Accanto a ogni versione c'è il codice del commit pubblicato: serve per tornare a quella versione
 (Actions → Pubblica → Run workflow → codice del commit).
 
-## 1.3.0 (2026-12-18)
+## 1.3.0 (2026-12-18) · commit 1009aeb
 
 - Cavaliere Cremisi con cappuccio, maschera metallica, tunica incrociata,
   mantello a pieghe e visiera che si illumina durante la preparazione degli attacchi.
