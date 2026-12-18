@@ -3,6 +3,18 @@
 Accanto a ogni versione c'è il codice del commit pubblicato: serve per tornare a quella versione
 (Actions → Pubblica → Run workflow → codice del commit).
 
+## 1.3.0 (2026-12-18)
+
+- Cavaliere Cremisi con cappuccio, maschera metallica, tunica incrociata,
+  mantello a pieghe e visiera che si illumina durante la preparazione degli attacchi.
+- Costume del Custode con spilla a stella, fascia annodata e falde mobili.
+  La guardia bassa fra gli attacchi riprende la posa dell'Eclisse. Le nuove
+  texture di lino, tessuto cremisi, cuoio e acciaio sono incluse nel gioco.
+- Duello con ingresso in primo piano, sfondo sfocato in base alla distanza
+  e luce di contorno. L'ingresso rispetta la preferenza di movimento ridotto.
+- Nuove piastre per i droidi, ottiche per drone e biruota e calotte per le sfere.
+- Git conserva i file di terze parti byte per byte anche su Windows.
+
 ## 1.2.0 (2026-12-16) · commit 076890e
 
 - Fase 2, primo passo: CSS in `style.css`; versione, salvataggi, utilità, audio e statistiche in

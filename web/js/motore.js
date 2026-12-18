@@ -6,6 +6,7 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {$} from './util.js';
 import {store} from './salvataggi.js';
+import {regiaDuello} from './regia.js';
 
 /* ================= STATE ================= */
 export const COLORS=[['Blu','#3a9cff'],['Verde','#3dff72'],['Viola','#b45cff'],['Oro','#ffc93a']];
@@ -24,6 +25,7 @@ scene.fog=new THREE.FogExp2(0x000000,.011);
 export const camera=new THREE.PerspectiveCamera(70,1,.03,900);camera.position.set(0,1.6,0);
 export const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
 export const bloom=new UnrealBloomPass(new THREE.Vector2(256,256),.85,.42,.9);composer.addPass(bloom);composer.addPass(new OutputPass());
+export const regia=regiaDuello(composer,camera,bloom,isTouch);
 export function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);composer.setSize(w,h);camera.aspect=w/h;camera.fov=w/h<1.1?84:70;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 

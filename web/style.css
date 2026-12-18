@@ -22,6 +22,18 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #boss i.off{background:rgba(255,255,255,.13);box-shadow:none}
 #msg{position:fixed;left:0;right:0;top:30%;text-align:center;font-size:clamp(28px,5.4vw,56px);font-weight:800;line-height:1.05;padding:0 16px;text-shadow:0 0 28px rgba(70,160,255,.9);opacity:0;transition:opacity .35s;pointer-events:none}
 #msg small{display:block;font-size:clamp(16px,2.3vw,22px);font-weight:400;color:var(--dim);margin-top:10px;text-shadow:0 1px 8px #000}
+/* Nel duello lascia libere la visiera e la mano che impugna la lama. */
+body:has(#boss.on) #msg{
+  top:auto;bottom:9vh;left:18%;right:18%;padding:10px 12px;
+  background:linear-gradient(90deg,transparent,rgba(5,8,19,.78) 23% 77%,transparent);
+  font-size:clamp(17px,3.3vh,29px);line-height:1.15;text-shadow:0 2px 6px #000
+}
+body:has(#boss.on) #msg small{
+  font-size:clamp(13px,2.2vh,18px);color:#e2e8fa;margin-top:4px;line-height:1.25
+}
+@media(max-height:500px){
+  body:has(#boss.on) #msg{bottom:4vh;left:23%;right:23%;padding:4px}
+}
 #pop{position:fixed;left:0;right:0;top:57%;text-align:center;font-size:24px;font-weight:700;opacity:0;pointer-events:none;text-shadow:0 0 14px rgba(0,0,0,.8)}
 #flash{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 40%,rgba(255,25,15,.7));opacity:0}
 #ind{position:fixed;inset:0;pointer-events:none}

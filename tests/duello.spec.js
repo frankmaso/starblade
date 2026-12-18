@@ -1,6 +1,28 @@
 // Livelli del Cavaliere: ogni vittoria lo rende più veloce e più forte.
 import { test, expect, apriConMouse } from './fixtures.js';
 
+test('regia del duello: ingresso, ridimensionamento e ritorno al menu @telefono', async ({ page }) => {
+  const errori = [];
+  page.on('console', m => {
+    if (/Shader Error|INVALID_FRAMEBUFFER|GL_INVALID_OPERATION/.test(m.text())) errori.push(m.text());
+  });
+  await page.setViewportSize({ width: 540, height: 320 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await apriConMouse(page);
+  await page.evaluate(() => window.__LS.startMode('duel'));
+  const zoom = () => page.evaluate(() => window.__LS.camera.zoom);
+  await expect.poll(zoom).toBeGreaterThan(1);
+  await page.setViewportSize({ width: 610, height: 340 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(zoom).toBe(1);
+  await page.evaluate(() => window.__LS.goMenu());
+  await expect.poll(() => page.evaluate(async () => {
+    const { composer, bloom, camera } = await import('./js/motore.js');
+    return [composer.passes[1].enabled, bloom.strength, camera.zoom];
+  })).toEqual([false, .85, 1]);
+  expect(errori).toEqual([]);
+});
+
 test('la tabella dei livelli cresce in modo regolare', async ({ page }) => {
   await page.goto('./');
   await page.waitForFunction(() => window.__LS);

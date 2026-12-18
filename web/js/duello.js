@@ -35,6 +35,7 @@ export function diff(L){const d=Math.min(Math.max(1,L),LIV_MAX)-1;return{
   diagonali:L>=2,ritardati:L>=3,doppieFinte:L>=4,segnaleTardi:L>=5}}
 export const NOVITA={2:'Nuovo: fendenti in diagonale',3:'Nuovo: colpi ritardati, poi velocissimi',4:'Nuovo: doppie finte',5:'Nuovo: la freccia appare all\'ultimo'};
 export const GUARD=[.24,1.12,.16,-.18,.95,.25],OPEN=[.5,.95,-.12,.65,-.45,-.45];
+const GUARDIA_BASSA=[.44,1.07,.23,.78,-.46,.36];
 export function poseAt(a,u,oh,od){let A,B,s;if(u<.5){A=a.w;B=a.m;s=smooth(u/.5)}else{A=a.m;B=a.e;s=smooth((u-.5)/.5)}
   oh.set(lerp(A[0],B[0],s),lerp(A[1],B[1],s),lerp(A[2],B[2],s));od.set(lerp(A[3],B[3],s),lerp(A[4],B[4],s),lerp(A[5],B[5],s)).normalize()}
 /* articulated knight: skeleton of groups + IK limbs, all in the knight's local space (faces +z) */
@@ -80,7 +81,7 @@ export const Duel={name:'Duello',key:'duel',
     switch(this.state){
       case'intro':{R.z=Math.min(KN_Z,R.z+dt*2.2);R.x=Math.sin(G.time*2)*.05;toward(GUARD,4);
         if(R.z>-6&&!this.sab.on){this.sab.on=true;sfx.ignite()}if(R.z>=KN_Z){this.state='idle';this.st=1}break}
-      case'idle':{toward(GUARD,8);R.z=lerp(R.z,KN_Z,1-Math.exp(-dt*3));R.x=lerp(R.x,Math.sin(G.time*.8)*.22,1-Math.exp(-dt*4));
+      case'idle':{toward(GUARDIA_BASSA,8);R.z=lerp(R.z,KN_Z,1-Math.exp(-dt*3));R.x=lerp(R.x,Math.sin(G.time*.8)*.22,1-Math.exp(-dt*4));
         if(this.st<=0){this.makePlan();this.nextAtk()}break}
       case'windup':{let a=this.atk;const fk=this.feintK;
         // finte: si mostra un attacco finto (o due, dal livello 4) e poi quello vero

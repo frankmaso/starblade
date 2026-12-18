@@ -12,7 +12,7 @@ import {hint,updHud} from './hud.js';
 import {mouseTarget,ptr} from './input-mouse.js';
 import {Calib,F,H,TH,VERTICALE,analyze,freeState,updFree,camAge,camWatch,detect,landmarker,pauseTick,processHands,restartCam,setPause,video} from './mano.js';
 import {updPanels} from './menu.js';
-import {G,camera,composer,scene} from './motore.js';
+import {G,camera,composer,scene,regia} from './motore.js';
 import {makeDroid,makeDrone,makeKnight,makeRoller,makeWheel} from './nemici.js';
 import {Waves} from './ondate.js';
 import {Dual,Grip} from './poteri.js';
@@ -54,6 +54,7 @@ function frame(now){
   G.shake=Math.max(0,G.shake-dt*1.6);const sh=G.shake*G.shake*.06;
   camera.position.set(rand(-1,1)*sh,1.6-dk*1.1+rand(-1,1)*sh,dk*.3);
   camera.rotation.set(-dk*.35+Math.sin(G.time*.4)*.004,Math.sin(G.time*.3)*.006,dk*.5);
+  regia(G.mode===Duel && Duel.k?Duel:null,G.env,gdt);
   updHud(dt);
   composer.render();
   requestAnimationFrame(frame)}

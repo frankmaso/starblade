@@ -1,0 +1,2 @@
+# Il controllo delle impronte in scripts/vendor.mjs richiede i byte originali.
+web/vendor/** -text
