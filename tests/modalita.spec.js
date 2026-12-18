@@ -8,8 +8,8 @@ async function avviaBot(page, mode) {
     L.startMode(m);
     const P = { r: [0.55, 0], l: [-0.75, 0], t: [0, 0.9], c: [0, -0.05], b: [-0.75, -0.55] };
     window.__bot = setInterval(() => {
-      const D = L.Duel;
-      if (m === 'duel') {
+      const D = L.G.mode;
+      if (m === 'duel' || m === 'vhaar') {
         if ((D.state === 'windup' || D.state === 'strike') && D.atk) { const p = P[D.atk.ind]; L.ptr.x = p[0]; L.ptr.y = p[1]; }
         else if (D.state === 'open') { L.ptr.x = Math.sin(performance.now() / 90) * 0.5; L.ptr.y = 0; }
         else { L.ptr.x = 0; L.ptr.y = 0; }
@@ -45,10 +45,14 @@ test('duel livello 5: 10 secondi di gioco con il bot, attacchi nuovi compresi', 
   expect(['play', 'over']).toContain(await stato(page));
 });
 
-test('duel: il bot arriva a vincere il duello @lento', async ({ page }) => {
+for (const mode of ['duel', 'vhaar']) test(`${mode}: il bot arriva a vincere il duello @lento`, async ({ page }) => {
   test.setTimeout(600_000);
   await page.setViewportSize({ width: 480, height: 270 });
   await apriConMouse(page);
-  await avviaBot(page, 'duel');
-  await expect.poll(() => page.evaluate(() => window.__LS.Duel.hp), { timeout: 540_000, intervals: [2000] }).toBeLessThanOrEqual(0);
+  await avviaBot(page, mode);
+  await expect.poll(() => page.evaluate(() => window.__LS.G.mode.hp), { timeout: 540_000, intervals: [2000] }).toBeLessThanOrEqual(0);
+  if (mode === 'vhaar') {
+    expect(await page.evaluate(() => window.__LS.livelloDuello())).toBe(1);
+    expect(await page.evaluate(() => window.__LS.livelloDuello('vhaar'))).toBe(2);
+  }
 });

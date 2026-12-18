@@ -37,14 +37,25 @@ export function goMenu(){setMenuRes(true);$('#ver').style.display='block';setPau
   const L=menuLayout();menuKey=JSON.stringify(L);
   addPanel('Addestramento','Para i colpi del drone.'+bs('training'),'#45a8ff',...L.tr,()=>chooseStart('training'),['drone'],L.s);
   addPanel('Ondate','Respingi droidi e sfere.'+bs('waves'),'#ffa040',...L.wv,()=>chooseStart('waves'),['droide','ruota'],L.s);
-  addPanel('Duello','Sfida il Cavaliere Cremisi.'+(livello()>1?'\nLivello '+livello():'')+bs('duel'),'#ff4a3a',...L.du,()=>chooseStart('duel'),['cavaliere'],L.s);
+  addPanel('Duello','Cavaliere Cremisi o Vhaar?','#c583ff',...L.du,()=>{
+    clearPanels();
+    const verticale=innerWidth<innerHeight,s=L.s*(verticale?.83:1);
+    const scelta=(k,nome,col,x,ritratto)=>{
+      const sub='Livello '+livello(k)+bs(k);
+      addPanel(nome,sub,col,verticale?0:x*.32*s,verticale?1.69-x*.31*s:1.75,()=>chooseStart(k),[ritratto],s)
+    };
+    scelta('duel','Cavaliere Cremisi','#ff6854',-1,'cavaliere');
+    scelta('vhaar','Vhaar','#c583ff',1,'vhaar');
+    addPanel('Indietro','Torna al menu','#9db0d6',0,verticale?1.69-.81*s:1.75-.48*s,goMenu,null,.7*s);
+    hint('Scegli il tuo avversario')
+  },['cavaliere'],L.s);
   const ek=Object.keys(ENVS),nx=ek[(ek.indexOf(envKey)+1)%ek.length];
   addPanel('Arena',ENVS[envKey].name+'\nColpisci per cambiare','#c9a0ff',...L.ar,()=>{setEnv(nx);goMenu()},null,L.s);
   hint(G.input==='hand'?'Accendi la lama (pugno) e colpisci un pannello per scegliere':'Clicca un pannello, oppure taglialo con la lama')}
 // Scelta tra riprendere dal checkpoint o ricominciare (solo se c'è un progresso salvato)
 export const cap=t=>t[0].toUpperCase()+t.slice(1);
 export function chooseStart(k){const n=CP.get(k);if(n<=1)return startMode(k);
-  clearPanels();const s=menuLayout().s*(innerWidth<innerHeight?1:1.25),col={training:'#45a8ff',waves:'#ffa040',duel:'#ff4a3a'}[k],dx=.34*s;
+  clearPanels();const s=menuLayout().s*(innerWidth<innerHeight?1:1.25),col={training:'#45a8ff',waves:'#ffa040',duel:'#ff4a3a',vhaar:'#c583ff'}[k],dx=.34*s;
   const v=innerWidth<innerHeight,P=v?[[0,1.6+.42*s],[0,1.6],[0,1.6-.38*s]]:[[-dx,1.72],[dx,1.72],[0,1.12]];
   addPanel('Riprendi',cap(CP.dal(k,n))+'\ndove eri arrivato',col,...P[0],()=>startMode(k,n),null,s);
   addPanel('Da capo',MODES[k].name+' dall\'inizio',"#9db0d6",...P[1],()=>startMode(k,1),null,s);

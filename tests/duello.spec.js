@@ -1,5 +1,29 @@
 // Livelli del Cavaliere: ogni vittoria lo rende più veloce e più forte.
-import { test, expect, apriConMouse } from './fixtures.js';
+import { test, expect, apriConMouse, pannelli, puntoPannello, cliccaPannello } from './fixtures.js';
+
+test('Duello: scelta di Vhaar, seconda lama e checkpoint separati @telefono', async ({ page }) => {
+  await apriConMouse(page);
+  await expect.poll(async () => {
+    if (await pannelli(page) === 4) {
+      const [x, y] = await puntoPannello(page, 2);
+      await page.mouse.click(x, y);
+    }
+    return pannelli(page);
+  }, { timeout: 60000 }).toBe(3);
+  await cliccaPannello(page, 1);
+  await expect(page.locator('#boss span')).toHaveText('Vhaar');
+  const stato = await page.evaluate(() => {
+    const L = window.__LS, d = L.Vhaar, seconda = d.seconda.group;
+    const visibile = seconda.parent === L.scene;
+    d.hp = d.t2;
+    d.state = 'hit';
+    d.st = 0;
+    d.update(.016);
+    L.goMenu();
+    return [visibile, seconda.parent === null, L.CP.get('vhaar'), L.CP.get('duel')];
+  });
+  expect(stato).toEqual([true, true, 2, 1]);
+});
 
 test('regia del duello: ingresso, ridimensionamento e ritorno al menu @telefono', async ({ page }) => {
   const errori = [];

@@ -13,10 +13,19 @@ export const PORTRAIT={src:'assets/ritratti.webp',img:null,ok:false,
   R:{cavaliere:[0,0,313,300],drone:[321,0,318,300],droide:[647,0,154,300],ruota:[809,0,327,300]},
   load(){const im=new Image();im.onload=()=>{this.ok=true;for(const p of panels)if(p.por&&!p.cut){const old=p.m.material.map;p.m.material.map=panelTex(p.title,p.sub,p.col,p.por);p.m.material.needsUpdate=true;old.dispose()}};im.onerror=()=>{if(!this.fb){this.fb=1;im.src='assets/ritratti.png';return}console.warn('Ritratti non caricati: menu senza immagini')};im.src=this.src;this.img=im}};
 PORTRAIT.load();
+const ritrattoVhaar=new Image();
+ritrattoVhaar.onload=()=>{
+  for(const p of panels)if(p.por?.[0]==='vhaar'){
+    const old=p.m.material.map;
+    p.m.material.map=panelTex(p.title,p.sub,p.col,p.por);old.dispose()
+  }
+};
+ritrattoVhaar.src='assets/vhaar.webp';
 export const PH=230; // altezza in px della fascia ritratto nella texture del pannello
 export function drawPortrait(g,keys,col){const x0=14,y0=14,w=532,h=PH;g.save();g.beginPath();g.roundRect?g.roundRect(x0,y0,w,h,[18,18,0,0]):g.rect(x0,y0,w,h);g.clip();
   const bg=g.createRadialGradient(280,y0+h*.55,10,280,y0+h*.55,300);bg.addColorStop(0,col+'55');bg.addColorStop(.6,'rgba(10,14,30,.35)');bg.addColorStop(1,'rgba(4,8,20,.1)');g.fillStyle=bg;g.fillRect(x0,y0,w,h);
-  if(PORTRAIT.ok){const ws=keys.map(k=>PORTRAIT.R[k][2]*(h-12)/300),tot=ws.reduce((a,b)=>a+b,0)+(keys.length-1)*-30;let x=280-tot/2;
+  if(keys[0]==='vhaar'){if(ritrattoVhaar.naturalWidth)g.drawImage(ritrattoVhaar,x0,y0,w,h)}
+  else if(PORTRAIT.ok){const ws=keys.map(k=>PORTRAIT.R[k][2]*(h-12)/300),tot=ws.reduce((a,b)=>a+b,0)+(keys.length-1)*-30;let x=280-tot/2;
     keys.forEach((k,i)=>{const[sx,sy,sw,sh]=PORTRAIT.R[k],dh=h-12,dw=ws[i];g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=14;g.drawImage(PORTRAIT.img,sx,sy,sw,sh,x,y0+10,dw,dh);x+=dw-30})}
   g.shadowBlur=0;const fd=g.createLinearGradient(0,y0+h-60,0,y0+h);fd.addColorStop(0,'rgba(8,22,50,0)');fd.addColorStop(1,'rgba(8,22,50,.95)');g.fillStyle=fd;g.fillRect(x0,y0+h-60,w,60);g.restore()}
 export function panelTex(title,sub,col,por){const top=por?PH:0,c=mkCanvas(1120,(330+top)*2),g=c.getContext('2d');g.scale(2,2);

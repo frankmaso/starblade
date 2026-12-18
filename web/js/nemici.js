@@ -1,5 +1,6 @@
 // Modelli 3D dei nemici (allineati ai ritratti di arte/nemici.png) e loro materiali condivisi:
 // drone (Addestramento), droide, monoruota e sfera (Ondate), Cavaliere Cremisi (Duello).
+import {voltoVhaar} from './vhaar.js';
 import {manica,maschera,stivale,stoffa,trama,tunica,veste} from './vesti.js';
 import * as THREE from 'three';
 import {clamp,lerp,rand,smooth,V,UP,_a,_b,_c,_d,_e,mkCanvas,tex,tipGeo,ik2} from './util.js';
@@ -201,7 +202,7 @@ export function makeWheel(){
 export function segMesh(r1,r2,mat,seg=12){const g=new THREE.CylinderGeometry(r2,r1,1,seg,1);g.translate(0,.5,0);return new THREE.Mesh(g,mat)}
 export function placeSeg(m,a,b){m.position.copy(a);_b.subVectors(b,a);const l=_b.length();m.quaternion.setFromUnitVectors(UP,_b.normalize());m.scale.set(1,l,1)}
 export function lathe(pts,mat,seg=24){return new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),seg),mat)}
-export function makeKnight(){
+export function makeKnight(vhaar=false){
   const g=new THREE.Group(),visor=emis(0xff1a10,3);
   // usura: graffi fissi (map) + crepe incandescenti disegnate progressivamente (emissiveMap)
   const scrT=trama('acciaio');
@@ -250,7 +251,14 @@ export function makeKnight(){
   const neck=new THREE.Group();neck.position.y=.37;chest.add(neck);
   const nk=segMesh(.05,.045,LE,10);nk.scale.y=.08;neck.add(nk);
   const head=new THREE.Group();head.position.y=.12;neck.add(head);
-  maschera(head,A,A2,visor,CL);
+  let espressione;
+  if(vhaar){
+    g.scale.setScalar(.58);
+    espressione=voltoVhaar(head,visor);
+    RED.map=RED.bumpMap=RED.emissiveMap=trama('lino');
+    RED.color.setHex(0xa056ef);RED.emissive.copy(RED.color);
+    cremisi.color.setHex(0x9844ef);A2.color.setHex(0x9062ba)
+  }else maschera(head,A,A2,visor,CL);
   // Luce radente dietro il cappuccio: si muove col Cavaliere.
   const bordo=new THREE.PointLight(0x9acdff,1.25,1.65,1.6);
   bordo.position.set(-.51,.64,-.42);chest.add(bordo);
@@ -316,6 +324,7 @@ export function makeKnight(){
       const ritardo=this.slancio-this.yaw;
       const carica=st==='windup'||st==='ranged';
       visor.emissiveIntensity=lerp(visor.emissiveIntensity,carica?7:st==='dead'?0:st==='open'?.6:3,kk);
+      if(vhaar){espressione(G.time,this.wearLv,st==='dead');head.rotation.x-=.16;head.rotation.z+=.1*Math.sin(G.time*2)}
       const sw=(o.moving||0)*.25+hv*.25+Math.max(0,this.lean)*.8;
       for(let i=0;i<cp.count;i++){
         const x=cape0[i*3],v=-cape0[i*3+1]/1.3;
@@ -330,26 +339,46 @@ export function makeKnight(){
       g.updateMatrixWorld(true);
       const toLocal=(obj,out)=>g.worldToLocal(obj.getWorldPosition(out));
       // --- arms
-      const arm=(s,target,pole)=>{toLocal(shoulders[s==='l'?0:1],tmp.sh);tmp.sh.y-=.03;ik2(tmp.sh,target,.3,.28,pole,tmp.el,tmp.wr);
+      const arm=(s,target,pole)=>{toLocal(shoulders[s==='l'?0:1],tmp.sh);tmp.sh.y-=.03;ik2(tmp.sh,target,vhaar?.39:.3,vhaar?.37:.28,pole,tmp.el,tmp.wr);
         placeSeg(L[s+'Upper'],tmp.sh,tmp.el);placeSeg(L[s+'Fore'],tmp.el,tmp.wr);L[s+'Elbow'].position.copy(tmp.el);
         _c.copy(tmp.el).lerp(tmp.wr,.35);placeSeg(L[s+'Bracer'],_c,_d.copy(tmp.el).lerp(tmp.wr,.85));return tmp.wr.clone()};
-      const rw=arm('r',o.hand,V(.8,-.6,-.4));this.rWrist=rw;
-      L.rHand.position.copy(rw);L.rHand.quaternion.setFromUnitVectors(UP,o.dir);
-      // left hand: on the hilt when it can reach, otherwise its own pose
-      const grip=o.hand.clone().addScaledVector(o.dir,-.11);toLocal(shoulders[0],tmp.sh);
-      const two=o.lhT==null&&grip.distanceTo(tmp.sh)<.56&&st!=='dead';
-      this.lh.lerp(two?grip:(o.lhT||(st==='idle'||st==='strike'?V(-.55,1.18,.16):V(-.3,1.0,.12))),1-Math.exp(-dt*(two?16:7)));
-      const lw=arm('l',this.lh,V(-.8,-.6,-.4));L.lHand.position.copy(lw);
-      if(two)L.lHand.quaternion.setFromUnitVectors(UP,o.dir);else L.lHand.quaternion.setFromUnitVectors(UP,_a.set(0,-1,.4).normalize());
-      // La mano libera si apre per bilanciare l'affondo.
-      const apertura=two||st==='dead'?0:st==='ranged'?1:.86;
-      L.lHand.userData.dita.forEach((dito,i)=>{
-        const k=lerp(dito.rotation.z,apertura,kk);
-        dito.rotation.z=k;
-        dito.rotation.y=-k*(i-1.5)*.27;
-        dito.position.set(-k*.032,.022-i*.02-k*.052,.022+k*(i-1.5)*.018)
-      });
-      orb.position.copy(lw).add(_a.set(0,.02,.09));
+      if(vhaar){
+        // Una mano attacca mentre l'altra prepara il colpo successivo.
+        const attacco=st==='windup'||st==='strike';
+        for(const lato of [-1,1]){
+          const s=lato<0?'l':'r',mano=L[s+'Hand'],attiva=lato===o.lato;
+          const bersaglio=attiva&&attacco?o.hand.clone().sub(_a.set(0,o.quota,0)).divideScalar(g.scale.x):
+            V(lato*(attacco?.55:.42),attacco?1.12:1.04+.1*lato,.24);
+          const direzione=attiva&&attacco?o.dir:V(lato*.78,attacco?.54:-.59,.18).normalize();
+          const posa=mano.userData;
+          if(!posa.dir){posa.dir=direzione.clone();posa.p=bersaglio.clone()}
+          const mix=attiva&&st==='strike'?1:1-Math.exp(-dt*17);
+          const dir=posa.dir.lerp(direzione,mix).normalize();
+          const polso=arm(s,posa.p.lerp(bersaglio,mix),V(lato*.7,-.6,-.4));
+          mano.position.copy(polso);mano.quaternion.setFromUnitVectors(UP,dir);
+          if(attiva){this.rWrist=polso;this.dirAttiva=dir}
+          else{this.altroPolso=polso;this.altraDir=dir}
+        }
+        orb.position.set(0,1.28,.51)
+      }else{
+        const rw=arm('r',o.hand,V(.8,-.6,-.4));this.rWrist=rw;
+        L.rHand.position.copy(rw);L.rHand.quaternion.setFromUnitVectors(UP,o.dir);
+        // left hand: on the hilt when it can reach, otherwise its own pose
+        const grip=o.hand.clone().addScaledVector(o.dir,-.11);toLocal(shoulders[0],tmp.sh);
+        const two=o.lhT==null&&grip.distanceTo(tmp.sh)<.56&&st!=='dead';
+        this.lh.lerp(two?grip:(o.lhT||(st==='idle'||st==='strike'?V(-.55,1.18,.16):V(-.3,1.0,.12))),1-Math.exp(-dt*(two?16:7)));
+        const lw=arm('l',this.lh,V(-.8,-.6,-.4));L.lHand.position.copy(lw);
+        if(two)L.lHand.quaternion.setFromUnitVectors(UP,o.dir);else L.lHand.quaternion.setFromUnitVectors(UP,_a.set(0,-1,.4).normalize());
+        // La mano libera si apre per bilanciare l'affondo.
+        const apertura=two||st==='dead'?0:st==='ranged'?1:.86;
+        L.lHand.userData.dita.forEach((dito,i)=>{
+          const k=lerp(dito.rotation.z,apertura,kk);
+          dito.rotation.z=k;
+          dito.rotation.y=-k*(i-1.5)*.27;
+          dito.position.set(-k*.032,.022-i*.02-k*.052,.022+k*(i-1.5)*.018)
+        });
+        orb.position.copy(lw).add(_a.set(0,.02,.09));
+      }
       // --- legs with planted, stepping feet
       const anyStep=feet.some(f=>f.t<1);
       feet.forEach((f,i)=>{const ideal=_e.copy(STANCE[i]);ideal.x+=this.yaw*.05*(i?-1:1);ideal.add(R);ideal.y=R.y;
@@ -359,6 +388,7 @@ export function makeKnight(){
         if(f.t<1){f.t=Math.min(1,f.t+dt/.2);f.w.lerpVectors(f.from,f.to,smooth(f.t));f.w.y=R.y+Math.sin(f.t*Math.PI)*.1}
         const s=i?'r':'l';toLocal(hips,tmp.hp);tmp.hp.x+=(i?.1:-.1);tmp.hp.y-=.06;
         if(st==='dead')tmp.an.copy(STANCE[i]);else tmp.an.copy(f.w).sub(R);tmp.an.y+=.09;
+        if(vhaar&&st==='strike')tmp.an.y+=i?.24:.12;
         if(hv>.001)tmp.an.lerp(_b.set(STANCE[i].x*.7,.2+(i?.06:0),(i?-.12:.02)),hv);ik2(tmp.hp,tmp.an,.45,.44,V(i?.15:-.15,.1,1),tmp.kn,tmp.an);
         placeSeg(L[s+'Thigh'],tmp.hp,tmp.kn);placeSeg(L[s+'Shin'],tmp.kn,tmp.an);L[s+'Knee'].position.copy(tmp.kn).add(_a.set(0,0,.008));
         _c.copy(tmp.kn).lerp(tmp.an,.09);placeSeg(L[s+'Greave'],_c,_d.copy(tmp.kn).lerp(tmp.an,.9));

@@ -25,5 +25,6 @@ export function updHud(dt){
   flashA=Math.max(0,flashA-dt*1.8);$('#flash').style.opacity=flashA}
 export function bossBar(n,max){const b=$('#boss');if(n==null){b.classList.remove('on');return}b.classList.add('on');
   if(b.childElementCount!==max+1){b.innerHTML='<span>Cavaliere Cremisi</span>'+'<i></i>'.repeat(max)}
+  b.firstElementChild.textContent=G.mode.boss;
   [...b.querySelectorAll('i')].forEach((e,i)=>e.classList.toggle('off',i>=n))}
 

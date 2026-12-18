@@ -5,7 +5,7 @@ import {Training} from './addestramento.js';
 import {updAtmos,updEnv} from './arene.js';
 import {sfx} from './audio.js';
 import {bolts,updBolts} from './colpi.js';
-import {Duel,diff,livello} from './duello.js';
+import {Duel,Vhaar,diff,livello} from './duello.js';
 import {flashes,sparks,updDebris,updWaves} from './effetti.js';
 import {chooseStart,goMenu,setEnv,startMode} from './flusso.js';
 import {hint,updHud} from './hud.js';
@@ -42,7 +42,7 @@ function frame(now){
   G.hitStop=Math.max(0,(G.hitStop||0)-gd);G.slowT=Math.max(0,(G.slowT||0)-gd);const gdt=G.hitStop>0?0:gd*(G.slowT>0?.35:1);
   for(let i=G.timers.length-1;i>=0;i--){const t=G.timers[i];t.t-=gd;if(t.t<=0){G.timers.splice(i,1);t.fn()}}
   if(G.state==='play'){G.force=Math.min(100,G.force+gd*14);if(G.mode&&gd>0)G.mode.update(gdt)}
-  else if((G.state==='dying'||G.state==='result')&&G.mode&&G.mode.key==='duel'&&Duel.k){Duel.update(gdt)}
+  else if((G.state==='dying'||G.state==='result')&&G.mode&&G.mode.boss&&G.mode.k){G.mode.update(gdt)}
   if(gd>0){Grip.update(gd);Dual.update(gd)}
   if(gd>0)updBolts(gdt);sparks.update(gdt);updDebris(gd);updWaves(gd);updPanels(dt);updAtmos(dt);
   for(const l of flashes)l.intensity*=Math.exp(-dt*9);
@@ -54,9 +54,9 @@ function frame(now){
   G.shake=Math.max(0,G.shake-dt*1.6);const sh=G.shake*G.shake*.06;
   camera.position.set(rand(-1,1)*sh,1.6-dk*1.1+rand(-1,1)*sh,dk*.3);
   camera.rotation.set(-dk*.35+Math.sin(G.time*.4)*.004,Math.sin(G.time*.3)*.006,dk*.5);
-  regia(G.mode===Duel && Duel.k?Duel:null,G.env,gdt);
+  regia(G.mode?.boss && G.mode.k?G.mode:null,G.env,gdt);
   updHud(dt);
   composer.render();
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__LS={livelloDuello:()=>livello(),diffDuello:diff,analyze,freeState,updFree,VERTICALE,camAge,lmRef:()=>landmarker,CP,setPause,restartCam,video,chooseStart,THREE,makeDrone,makeDroid,makeWheel,makeRoller,makeKnight,scene,camera,Grip,Dual,Calib,F,TH:()=>TH,setEnv,G,H,saber,processHands,ptr,startMode,goMenu,Duel,Waves,Training,bolts};
+window.__LS={livelloDuello:key=>livello(key),diffDuello:diff,analyze,freeState,updFree,VERTICALE,camAge,lmRef:()=>landmarker,CP,setPause,restartCam,video,chooseStart,THREE,makeDrone,makeDroid,makeWheel,makeRoller,makeKnight,scene,camera,Grip,Dual,Calib,F,TH:()=>TH,setEnv,G,H,saber,processHands,ptr,startMode,goMenu,Duel,Vhaar,Waves,Training,bolts};
