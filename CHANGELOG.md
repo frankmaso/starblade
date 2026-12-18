@@ -3,7 +3,7 @@
 Accanto a ogni versione c'è il codice del commit pubblicato: serve per tornare a quella versione
 (Actions → Pubblica → Run workflow → codice del commit).
 
-## 1.4.0 (2026-12-18)
+## 1.4.0 (2026-12-18) · commit bf2338e
 
 - Nel Duello puoi scegliere Vhaar, il Maestro dell'Abisso. Combatte con due
   lame viola e attacca in salto. Livelli, record e checkpoint sono separati
