@@ -3,7 +3,7 @@
 Accanto a ogni versione c'è il codice del commit pubblicato: serve per tornare a quella versione
 (Actions → Pubblica → Run workflow → codice del commit).
 
-## 1.5.0 (2026-12-21)
+## 1.5.0 (2026-12-21) · commit 986d1cf
 
 - Guanti con dita articolate, polsi orientati sull’elsa e presa a due mani progressiva per il Cavaliere. Dopo la parata il rinculo segue il contatto delle lame.
 - Guanti con dita articolate, polsi orientati sull’elsa e presa a due mani progressiva per il Cavaliere. Dopo la parata il rinculo segue il contatto delle lame.
