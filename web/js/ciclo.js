@@ -55,6 +55,11 @@ function frame(now){
   camera.position.set(rand(-1,1)*sh,1.6-dk*1.1+rand(-1,1)*sh,dk*.3);
   camera.rotation.set(-dk*.35+Math.sin(G.time*.4)*.004,Math.sin(G.time*.3)*.006,dk*.5);
   regia(G.mode?.boss && G.mode.k?G.mode:null,G.env,gdt);
+  // Durante la carrellata la camera passa accanto all'elsa del giocatore.
+  const primoPiano=G.mode?.state==='intro'&&camera.zoom>1.12;
+  saber.group.visible=trail.mesh.visible=!primoPiano;
+  document.getElementById('hud').style.opacity=primoPiano?'0':'';
+  G.mode?.musica?.update(gd);
   updHud(dt);
   composer.render();
   requestAnimationFrame(frame)}

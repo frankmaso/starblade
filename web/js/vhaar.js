@@ -36,7 +36,16 @@ export function voltoVhaar(head,occhi){
       .209*(z-.25*y)+sopracciglio+orbita+zigomo+naso+mento)
   }
   geo.computeVertexNormals();
-  head.add(new THREE.Mesh(geo,pelle));
+  // Movimento delle sopracciglia e della mascella.
+  const rabbia=p.clone(),sorriso=p.clone();
+  for(let i=0;i<p.count;i++){
+    const x=Math.abs(p.getX(i)),y=p.getY(i);
+    if(p.getZ(i)<.09)continue;
+    rabbia.setY(i,y-.027*rilievo(x,y-.092,.093,.05)+.012*rilievo(x-.14,y-.1,.061,.05));
+    sorriso.setY(i,y+.029*rilievo(x-.09,y+.07,.04,.05)-.019*rilievo(x,y+.13,.066,.055))
+  }
+  geo.morphAttributes.position=[rabbia,sorriso];
+  const viso=new THREE.Mesh(geo,pelle);head.add(viso);
   for(const s of [-1,1]){
     const lato=(x,y,z)=>[x*s,y,z];
     const asse=new THREE.CatmullRomCurve3([lato(.142,.217,0),lato(.223,.26,.016),
@@ -52,7 +61,11 @@ export function voltoVhaar(head,occhi){
     }
     corno.computeVertexNormals();head.add(new THREE.Mesh(corno,osso))
   }
-  return (time,usura,morto)=>{
+  return (time,usura,st,dt)=>{
+    const morto=st==='dead';
+    const m=viso.morphTargetInfluences;
+    m[0]+=((morto?0:st==='windup'||st==='strike'?1:usura*.7)-m[0])*(1-Math.exp(-dt*13));
+    m[1]+=((st==='intro'||st==='ranged'?.56+.43*Math.sin(time*10):0)-m[1])*(1-Math.exp(-dt*22));
     const furia=clamp((usura-.4)*5,0,1);
     pelle.emissiveIntensity=morto?0:occhi.emissiveIntensity*.26+furia*(1.8+.5*Math.sin(time*8))
   }

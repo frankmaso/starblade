@@ -1,3 +1,4 @@
+import {guanto,PRESA} from './guanto.js';
 // Modelli 3D dei nemici (allineati ai ritratti di arte/nemici.png) e loro materiali condivisi:
 // drone (Addestramento), droide, monoruota e sfera (Ondate), Cavaliere Cremisi (Duello).
 import {voltoVhaar} from './vhaar.js';
@@ -292,16 +293,14 @@ export function makeKnight(vhaar=false){
       const fascia=cyl(r,r+.001,.033,bronzo,28);fascia.position.y=y;bracer.add(fascia)
     }
     L[s+'Bracer']=add(bracer);
-    const hand=new THREE.Group();const palm=new THREE.Mesh(new THREE.SphereGeometry(.047,16,12),LE);palm.scale.set(.93,1.19,.77);palm.position.y=-.01;hand.add(palm);hand.userData.dita=[];for(let i=0;i<4;i++){
-      const dito=new THREE.Mesh(new THREE.SphereGeometry(.012,12,8),LE);dito.scale.set(3.2,1,1.65);dito.position.set(0,.022-i*.02,.022);hand.add(dito);hand.userData.dita.push(dito)
-    }
-    const th=new THREE.Mesh(new THREE.SphereGeometry(.015,12,8),LE);th.scale.y=1.95;th.position.set(s==='r'?.035:-.035,.0,.025);hand.add(th);L[s+'Hand']=add(hand)}
+    L[s+'Hand']=add(guanto(s,LE,A2,vhaar))
+  }
   const orb=new THREE.Mesh(tipGeo,new THREE.MeshBasicMaterial({color:C3(1,.15,.08).multiplyScalar(3),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));g.add(orb);
   // feet state (world space so they stay planted)
   const feet=[{w:null,from:V(),to:V(),t:1},{w:null,from:V(),to:V(),t:1}],STANCE=[V(-.36,0,-.145),V(.32,0,.16)];
   const tmp={sh:V(),el:V(),wr:V(),hp:V(),kn:V(),an:V()};
   const detach=m=>{if(!m||!m.parent)return;const wp=m.getWorldPosition(V());scene.attach(m);debris.push({m,v:V(rand(-1.5,1.5),rand(1.8,3.2),rand(.6,2.2)),av:V(rand(-7,7),rand(-7,7),rand(-7,7)),life:rand(2.6,3.6)});sparks.emit(wp,24,0xffa050,3,.5)};
-  const k={g,visor,orb,head,lh:V(-.3,1.0,.12),slancio:0,yaw:0,lean:0,crouch:0,hov:0,wearLv:0,flash:0,
+  const k={g,visor,orb,head,lh:V(-.3,1.0,.12),pesoPresa:0,slancio:0,yaw:0,lean:0,crouch:0,hov:0,wearLv:0,flash:0,
     // usura collegata ai colpi subiti nel Duello: w = 1 - hp/max
     wear(w){const pr=this.wearLv;this.wearLv=w;crack(2+Math.round(w*5));this.flash=1;
       A.roughness=.28+w*.3;A2.roughness=.39+w*.3;CAPE.alphaTest=CAPEIN.alphaTest=.02+w*.3;
@@ -324,7 +323,7 @@ export function makeKnight(vhaar=false){
       const ritardo=this.slancio-this.yaw;
       const carica=st==='windup'||st==='ranged';
       visor.emissiveIntensity=lerp(visor.emissiveIntensity,carica?7:st==='dead'?0:st==='open'?.6:3,kk);
-      if(vhaar){espressione(G.time,this.wearLv,st==='dead');head.rotation.x-=.16;head.rotation.z+=.1*Math.sin(G.time*2)}
+      if(vhaar){espressione(o.tempo,this.wearLv,st,dt);head.rotation.x-=.16;head.rotation.z+=.1*Math.sin(G.time*2)}
       const sw=(o.moving||0)*.25+hv*.25+Math.max(0,this.lean)*.8;
       for(let i=0;i<cp.count;i++){
         const x=cape0[i*3],v=-cape0[i*3+1]/1.3;
@@ -344,39 +343,42 @@ export function makeKnight(vhaar=false){
         _c.copy(tmp.el).lerp(tmp.wr,.35);placeSeg(L[s+'Bracer'],_c,_d.copy(tmp.el).lerp(tmp.wr,.85));return tmp.wr.clone()};
       if(vhaar){
         // Una mano attacca mentre l'altra prepara il colpo successivo.
-        const attacco=st==='windup'||st==='strike';
+        const attacco=o.contatto||st==='windup'||st==='strike';
         for(const lato of [-1,1]){
           const s=lato<0?'l':'r',mano=L[s+'Hand'],attiva=lato===o.lato;
-          const bersaglio=attiva&&attacco?o.hand.clone().sub(_a.set(0,o.quota,0)).divideScalar(g.scale.x):
+          const muove=attacco&&(attiva||o.incrocio);
+          const bersaglio=muove?o.hand.clone().sub(_a.set(0,o.quota,0)).divideScalar(g.scale.x):
             V(lato*(attacco?.55:.42),attacco?1.12:1.04+.1*lato,.24);
-          const direzione=attiva&&attacco?o.dir:V(lato*.78,attacco?.54:-.59,.18).normalize();
+          const direzione=muove?o.dir.clone():V(lato*.78,attacco?.54:-.59,.18).normalize();
+          if(muove&&!attiva){bersaglio.x*=-1;direzione.x*=-1}
           const posa=mano.userData;
           if(!posa.dir){posa.dir=direzione.clone();posa.p=bersaglio.clone()}
-          const mix=attiva&&st==='strike'?1:1-Math.exp(-dt*17);
+          const mix=muove&&(o.contatto||st==='strike')?1:1-Math.exp(-dt*17);
           const dir=posa.dir.lerp(direzione,mix).normalize();
-          const polso=arm(s,posa.p.lerp(bersaglio,mix),V(lato*.7,-.6,-.4));
-          mano.position.copy(polso);mano.quaternion.setFromUnitVectors(UP,dir);
+          const presa=posa.p.lerp(bersaglio,mix).clone().addScaledVector(dir,-PRESA/g.scale.x);
+          const polso=arm(s,presa,V(lato*.7,-.6,-.4));
+          mano.userData.posa(polso,dir,tmp.el,st==='intro'?.9*(1-smooth(clamp((R.z+8.1)/1.44,0,1))):0,dt);
           if(attiva){this.rWrist=polso;this.dirAttiva=dir}
           else{this.altroPolso=polso;this.altraDir=dir}
         }
         orb.position.set(0,1.28,.51)
       }else{
-        const rw=arm('r',o.hand,V(.8,-.6,-.4));this.rWrist=rw;
-        L.rHand.position.copy(rw);L.rHand.quaternion.setFromUnitVectors(UP,o.dir);
-        // left hand: on the hilt when it can reach, otherwise its own pose
-        const grip=o.hand.clone().addScaledVector(o.dir,-.11);toLocal(shoulders[0],tmp.sh);
-        const two=o.lhT==null&&grip.distanceTo(tmp.sh)<.56&&st!=='dead';
-        this.lh.lerp(two?grip:(o.lhT||(st==='idle'||st==='strike'?V(-.55,1.18,.16):V(-.3,1.0,.12))),1-Math.exp(-dt*(two?16:7)));
-        const lw=arm('l',this.lh,V(-.8,-.6,-.4));L.lHand.position.copy(lw);
-        if(two)L.lHand.quaternion.setFromUnitVectors(UP,o.dir);else L.lHand.quaternion.setFromUnitVectors(UP,_a.set(0,-1,.4).normalize());
-        // La mano libera si apre per bilanciare l'affondo.
-        const apertura=two||st==='dead'?0:st==='ranged'?1:.86;
-        L.lHand.userData.dita.forEach((dito,i)=>{
-          const k=lerp(dito.rotation.z,apertura,kk);
-          dito.rotation.z=k;
-          dito.rotation.y=-k*(i-1.5)*.27;
-          dito.position.set(-k*.032,.022-i*.02-k*.052,.022+k*(i-1.5)*.018)
-        });
+        const rw=arm('r',o.hand.clone().addScaledVector(o.dir,-PRESA),V(.8,-.6,-.4));
+        this.rWrist=rw;
+        L.rHand.userData.posa(rw,o.dir,tmp.el,0,dt);
+        // Il secondo pugno segue la presa effettiva, anche al limite del braccio destro.
+        const grip=rw.clone().addScaledVector(o.dir,-.108);
+        toLocal(shoulders[0],tmp.sh);tmp.sh.y-=.03;
+        const two=!o.lhT&&grip.distanceTo(tmp.sh)<(this.presaDoppia?.577:.53)&&st!=='dead';
+        this.presaDoppia=two;
+        const libero=o.lhT||(st==='idle'||st==='strike'?V(-.49,1.18,.23):V(-.3,1.0,.12));
+        this.pesoPresa+=(Number(two)-this.pesoPresa)*(1-Math.exp(-dt*20));
+        const peso=smooth(this.pesoPresa);
+        this.lh.lerp(libero,kk);
+        const lw=arm('l',this.lh.clone().lerp(grip,peso),V(-.8,-.6,-.4));
+        const asse=V(-.34,.88,.28).normalize().lerp(o.dir,peso).normalize();
+        const apri=st==='dead'?0:st==='ranged'?1:st==='strike'?.88:.51;
+        L.lHand.userData.posa(lw,asse,tmp.el,apri*(1-peso),dt);
         orb.position.copy(lw).add(_a.set(0,.02,.09));
       }
       // --- legs with planted, stepping feet
@@ -389,6 +391,7 @@ export function makeKnight(vhaar=false){
         const s=i?'r':'l';toLocal(hips,tmp.hp);tmp.hp.x+=(i?.1:-.1);tmp.hp.y-=.06;
         if(st==='dead')tmp.an.copy(STANCE[i]);else tmp.an.copy(f.w).sub(R);tmp.an.y+=.09;
         if(vhaar&&st==='strike')tmp.an.y+=i?.24:.12;
+        if(st==='scatto')tmp.an.set(i?.19:-.19,i?.48:.31,i?.15:-.08);
         if(hv>.001)tmp.an.lerp(_b.set(STANCE[i].x*.7,.2+(i?.06:0),(i?-.12:.02)),hv);ik2(tmp.hp,tmp.an,.45,.44,V(i?.15:-.15,.1,1),tmp.kn,tmp.an);
         placeSeg(L[s+'Thigh'],tmp.hp,tmp.kn);placeSeg(L[s+'Shin'],tmp.kn,tmp.an);L[s+'Knee'].position.copy(tmp.kn).add(_a.set(0,0,.008));
         _c.copy(tmp.kn).lerp(tmp.an,.09);placeSeg(L[s+'Greave'],_c,_d.copy(tmp.kn).lerp(tmp.an,.9));

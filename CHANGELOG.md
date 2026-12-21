@@ -3,6 +3,14 @@
 Accanto a ogni versione c'è il codice del commit pubblicato: serve per tornare a quella versione
 (Actions → Pubblica → Run workflow → codice del commit).
 
+## 1.5.0 (2026-12-21)
+
+- Guanti con dita articolate, polsi orientati sull’elsa e presa a due mani progressiva per il Cavaliere. Dopo la parata il rinculo segue il contatto delle lame.
+- Guanti con dita articolate, polsi orientati sull’elsa e presa a due mani progressiva per il Cavaliere. Dopo la parata il rinculo segue il contatto delle lame.
+- Vhaar alterna salti con capriola e teletrasporto a un attacco a lame incrociate. Para al centro. Dalla seconda fase due illusioni affiancano il vero Vhaar, riconoscibile dagli occhi ambra. Respingi i fulmini per colpirlo.
+- L’Osservatorio del Tuono e la Fucina dei Re hanno fondali originali, nebbia volumetrica, riflessi delle lame e colonne che cedono ai cambi di fase. Pioggia e lampi accompagnano Vhaar, braci e lava il Cavaliere Cremisi.
+- Ogni duello si apre con una ripresa dedicata, una battuta in italiano con voce sintetica locale e un tema musicale che cambia con le fasi. Vhaar lascia cadere il bastone e richiama le lame, il Cavaliere saluta con la spada.
+
 ## 1.4.0 (2026-12-18) · commit bf2338e
 
 - Nel Duello puoi scegliere Vhaar, il Maestro dell'Abisso. Combatte con due
